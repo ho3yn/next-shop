@@ -1,1 +1,1 @@
-export { AuthModal } from './ui';
+export { AuthModal } from "./ui";

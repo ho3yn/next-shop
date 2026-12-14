@@ -1,50 +1,33 @@
 # Next Shop
 
-اسکلت اولیه Next.js برای توسعه آینده فروشگاه و بلاگ، بدون قابلیت تجاری.
+اسکلت اولیه فروشگاه و بلاگ با Next.js App Router. فرم ورود و داده‌ها فعلاً نمایشی هستند.
 
-## اجرا
-
-پیش‌نیاز: Node.js 20.9 یا جدیدتر و npm.
+## اجرا و بررسی
 
 ```bash
 npm install
 npm run dev
-```
-
-نشانی پیش‌فرض: http://localhost:3000. بررسی TypeScript و ساخت و اجرای نسخه production:
-
-```bash
 npm run typecheck
+npm run format:check
 npm run build
-npm start
 ```
 
-## ساختار
+برای قالب‌بندی کد `npm run format` را اجرا کنید. نشانی توسعه `http://localhost:3000` است.
 
-```text
-src/
-  app/                 مسیرها و تنظیمات سراسری App Router
-  views/               صفحات در مفهوم FSD
-  widgets/             بخش‌های ترکیبی مستقل
-  features/            تعاملات و قابلیت‌ها
-  entities/            موجودیت‌های دامنه
-  shared/
-    styles/tokens.css  توکن‌های Tailwind
-    ui/                atoms, molecules, organisms, templates
-```
+## معماری
 
-Next.js از `src/pages` برای Pages Router استفاده می‌کند؛ برای جلوگیری از مسیرهای ناخواسته، لایه pages در FSD با نام `src/views` نگهداری می‌شود. فایل‌های route در `src/app` قرار می‌گیرند و در آینده می‌توانند از views استفاده کنند. وابستگی‌ها از بالا به پایین هستند: app → views → widgets → features → entities → shared. لایه پایین‌تر به لایه بالاتر وابسته نمی‌شود و هر slice در صورت نیاز API عمومی خودش را خواهد داشت.
+`src/app` فایل‌های App Router، استایل سراسری و provider برنامه را نگه می‌دارد. `src/views` نقش لایه Pages در FSD را دارد؛ به دلیل رزرو شدن `src/pages` برای Pages Router از نام views استفاده شده است. ترتیب وابستگی‌ها `app → views → widgets → features → entities → shared` است. نبود کد در entities تا زمانی که موجودیت دامنه‌ای لازم نباشد طبیعی است. هر slice در لایه‌های میانی از `index.ts` به عنوان API عمومی استفاده می‌کند.
 
-Atomic Design اجزای عمومی رابط کاربری را در `shared/ui` دسته‌بندی می‌کند؛ منطق دامنه و قابلیت‌ها در لایه مناسب FSD می‌ماند. صفحات در Atomic Design نمونه‌های کامل صفحه‌اند و در این پروژه با views و routeهای App Router مرتبط می‌شوند، بدون router جداگانه.
+`shared/api` قرارداد درخواست و نقطه ورود عمومی دارد. هر زمان API واقعی و دامنه‌های پروژه روشن شدند، قراردادهای مربوط به هر صفحه، ویژگی یا موجودیت را می‌توان در بخش صاحب آن قرار داد. تایپ TypeScript به تنهایی پاسخ شبکه را در زمان اجرا اعتبارسنجی نمی‌کند.
 
-## توکن‌ها
+## Atomic Design و توکن‌ها
 
-توکن‌های مکمل Tailwind v4 در `src/shared/styles/tokens.css` با `@theme` تعریف و از CSS سراسری وارد می‌شوند. نمونه کلاس‌ها: `bg-brand-500`، `text-content-muted`، `bg-surface-muted`، `text-success`، `p-space-md`، `rounded-card`، `text-body`، `text-heading` و `shadow-card`. مقیاس پیش‌فرض Tailwind حفظ شده است.
-## نمونه صفحه و جریان داده
+کامپوننت‌های بدون منطق کسب‌وکار در `shared/ui` و در چهار سطح atoms، molecules، organisms و templates قرار دارند. API عمومی آن `shared/ui` است. صفحه واقعی در `views/home` از template و اجزای کوچک‌تر استفاده می‌کند؛ widget و feature مسئول ترکیب بخش‌ها و تعاملات خود هستند. عناصر HTML فقط در اجزای رابط مشترک تعریف می‌شوند. هنگام افزودن رابط، ابتدا از این اجزا استفاده کنید یا یک جزء مناسب در همان سطح بسازید؛ منطق کسب‌وکار را در shared قرار ندهید.
 
-- `src/app` فایل‌های route و layout را نگه می‌دارد. `src/views/home` صفحه را ترکیب می‌کند؛ `src/widgets/header` و `src/widgets/footer` بخش‌های مستقل صفحه‌اند و `src/features/auth-modal` تعامل ورود نمایشی را نگه می‌دارد. لایه‌های پایین‌تر به لایه بالاتر وابسته نیستند.
-- Atomic Design برای اجزای عمومی در `shared/ui` است؛ این نمونه نیازی به استخراج یک کامپوننت عمومی جدید نداشت. اجزای وابسته به دامنه یا تعامل در widgets و features می‌مانند.
-- بعد از نمایش وضعیت بارگذاری، در مرورگر `Home` ابتدا `startMocks()` را منتظر می‌ماند؛ سپس `getContent()` با `fetch` درخواست `GET /api/mock/content` را می‌فرستد. handler در `src/shared/mocks/handlers.ts` پاسخ را از `src/shared/mocks/data.ts` برمی‌گرداند. این endpoint محتوای هدر، فوتر و صفحه اصلی را یکجا برمی‌گرداند. نوع پاسخ و تابع درخواست در `src/shared/api/content.ts` هستند.
-- MSW در مرورگر هم در development و هم production فعال است و فایل `public/mockServiceWorker.js` با دستور رسمی `npx msw init public --save` تولید شده است. روی localhost یا HTTPS قابل استفاده است. داده‌ها بعد از شروع worker بارگذاری می‌شوند؛ خطا پیام و تلاش مجدد دارد. بک‌اند خارجی در این نمونه استفاده نمی‌شود.
-- برای تغییر متن‌ها و آیتم‌ها `src/shared/mocks/data.ts` را ویرایش کنید. برای اتصال بک‌اند واقعی، آدرس و قرارداد درخواست در `shared/api` را تغییر دهید و راه‌اندازی MSW و handlerهای مربوط را حذف یا غیرفعال کنید.
-- لینک‌ها به بخش‌های همین صفحه می‌روند. مودال و فرم ورود صرفاً نمایشی‌اند و اطلاعاتی ارسال نمی‌کنند.
+مقیاس‌های پیش‌فرض Tailwind v4 پایه مقادیر طراحی‌اند. فایل `shared/styles/tokens.css` نقش‌های معنایی رنگ، فونت، فاصله، تایپوگرافی، شعاع، سایه و حرکت را تعریف و برای Tailwind نمایان می‌کند. متغیرهای `--shop-*` نقاط تغییر پروژه‌اند؛ تغییر توکن روی همه مصرف‌کننده‌های همان توکن اثر می‌گذارد. برای سفارشی‌سازی رنگ برند و حالت تاریک می‌توان مقادیر معنایی را بازتعریف کرد. پوسته تاریک و توکن‌های اختصاصی همه کامپوننت‌های احتمالی هنوز طراحی نشده‌اند. برای مقیاس‌های عمومی همچنان می‌توان از توکن‌های پیش‌فرض Tailwind استفاده کرد.
+
+## داده نمونه و MSW
+
+`MockProvider` در `app/providers` پیش از نمایش برنامه worker مرورگر را شروع می‌کند؛ صفحه دیگر مسئول راه‌اندازی MSW نیست. سپس Home با `getContent()` از `/api/mock/content` داده می‌گیرد و handler در `shared/mocks` پاسخ ساختگی را برمی‌گرداند. مقدارها در `shared/mocks/data.ts` قرار دارند. در صورت خطا امکان تلاش مجدد وجود دارد.
+
+MSW در وضعیت فعلی عمداً در development و production فعال است و داده‌ای از سرور واقعی دریافت نمی‌شود. برای اتصال بک‌اند واقعی، provider و handlerهای mock را متناسب با محیط حذف یا شرطی کنید و قرارداد و URL درخواست را تغییر دهید. سرویس‌ورکر به localhost یا HTTPS نیاز دارد.

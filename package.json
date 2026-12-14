@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"package.json\" \"tsconfig.json\" \"next.config.ts\" \"postcss.config.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"package.json\" \"tsconfig.json\" \"next.config.ts\" \"postcss.config.mjs\""
   },
   "dependencies": {
     "msw": "^2.15.0",
@@ -20,6 +22,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "postcss": "^8.0.0",
+    "prettier": "3.10.3",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.0.0"
   },
