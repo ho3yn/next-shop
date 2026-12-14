@@ -1,0 +1,3 @@
+import type { Content } from '@/shared/api/content';
+import { AuthModal } from '@/features/auth-modal';
+export function Header({data}:{data:Content['header']}) { return <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5"><a href="#home" className="text-xl font-black text-brand-700">{data.brand}</a><nav aria-label="ناوبری اصلی" className="order-3 flex w-full flex-wrap gap-x-6 gap-y-3 text-sm text-content-muted sm:order-none sm:w-auto">{data.links.map(link=><a key={link.href} className="hover:text-brand-700" href={link.href}>{link.label}</a>)}</nav><AuthModal label={data.login}/></div></header>; }
