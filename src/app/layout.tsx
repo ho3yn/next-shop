@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteShell } from "./providers/site-shell";
 import { MockProvider } from "./providers/mock-provider";
 import "./globals.css";
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <body>
-        <MockProvider>{children}</MockProvider>
+        <MockProvider>
+          <SiteShell>{children}</SiteShell>
+        </MockProvider>
       </body>
     </html>
   );

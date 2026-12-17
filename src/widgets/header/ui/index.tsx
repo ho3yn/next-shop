@@ -5,7 +5,7 @@ export function Header({ data }: { data: HeaderContent }) {
   return (
     <HeaderElement className="border-b border-border bg-surface">
       <Box className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5">
-        <Link href="#home" className="text-xl font-black text-brand">
+        <Link href="/" className="text-xl font-black text-brand">
           {data.brand}
         </Link>
         <Navigation
