@@ -1,3 +1,5 @@
+import NextLink from "next/link";
+import NextImage from "next/image";
 import type { ComponentProps } from "react";
 
 const join = (...values: (string | undefined)[]) =>
@@ -93,4 +95,20 @@ export function Nav(props: ComponentProps<"nav">) {
 }
 export function Article(props: ComponentProps<"article">) {
   return <article {...props} />;
+}
+
+export function InternalLink(props: ComponentProps<typeof NextLink>) {
+  return <NextLink {...props} />;
+}
+export function Image(props: ComponentProps<typeof NextImage>) {
+  return <NextImage {...props} />;
+}
+export function InlineText(props: ComponentProps<"span">) {
+  return <span {...props} />;
+}
+export function Details(props: ComponentProps<"details">) {
+  return <details {...props} />;
+}
+export function Summary(props: ComponentProps<"summary">) {
+  return <summary {...props} />;
 }

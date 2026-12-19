@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getContent } from "@/shared/api";
-import { queryKeys } from "@/shared/api/query-keys";
+import { contentQueryKeys } from "@/shared/api";
 import { HydrateQuery } from "@/shared/api/hydrate";
 import { SiteShell } from "./providers/site-shell";
 import { AppProviders } from "./providers/app-providers";
@@ -16,7 +16,10 @@ export default function RootLayout({
     <html lang="fa" dir="rtl">
       <body>
         <AppProviders>
-          <HydrateQuery queryKey={queryKeys.content} queryFn={getContent}>
+          <HydrateQuery
+            queryKey={contentQueryKeys.content}
+            queryFn={getContent}
+          >
             <SiteShell>{children}</SiteShell>
           </HydrateQuery>
         </AppProviders>

@@ -1,11 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { getContent } from "@/shared/api";
-import { queryKeys } from "@/shared/api/query-keys";
+import { contentQueryKeys } from "@/shared/api";
 import { AsyncState, CardGrid, Hero } from "@/shared/ui";
 export function Home() {
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: queryKeys.content,
+    queryKey: contentQueryKeys.content,
     queryFn: getContent,
   });
   if (isPending) return <AsyncState />;

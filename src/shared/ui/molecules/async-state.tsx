@@ -1,4 +1,5 @@
 "use client";
+import { Box } from "../atoms";
 import { Button, Text } from "../atoms";
 export function AsyncState({
   error,
@@ -8,7 +9,7 @@ export function AsyncState({
   retry?: () => void;
 }) {
   return (
-    <div
+    <Box
       className="mx-auto max-w-xl p-8 text-center"
       role={error ? "alert" : "status"}
     >
@@ -18,6 +19,6 @@ export function AsyncState({
           تلاش دوباره
         </Button>
       )}
-    </div>
+    </Box>
   );
 }

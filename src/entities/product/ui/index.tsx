@@ -1,12 +1,22 @@
-import Image from "next/image";
-import Link from "next/link";
-import type { Product } from "./model";
+import {
+  Article,
+  Box,
+  Heading,
+  Image,
+  InlineText,
+  InternalLink,
+  Text,
+} from "@/shared/ui";
+
+import type { Product } from "../model";
 export function ProductPrice({ price }: { price: number }) {
   return (
-    <p className="font-bold text-content">
+    <Text className="font-bold text-content">
       {new Intl.NumberFormat("fa-IR").format(price)}{" "}
-      <span className="text-sm font-normal text-content-muted">تومان</span>
-    </p>
+      <InlineText className="text-sm font-normal text-content-muted">
+        تومان
+      </InlineText>
+    </Text>
   );
 }
 export function ProductImage({
@@ -17,7 +27,7 @@ export function ProductImage({
   priority?: boolean;
 }) {
   return (
-    <div className="relative aspect-square overflow-hidden rounded-card bg-surface-muted">
+    <Box className="relative aspect-square overflow-hidden rounded-card bg-surface-muted">
       <Image
         src={product.image}
         alt={product.imageAlt}
@@ -26,41 +36,41 @@ export function ProductImage({
         priority={priority}
         className="object-cover"
       />
-    </div>
+    </Box>
   );
 }
 export function ProductCard({ product }: { product: Product }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface p-4 shadow-card">
-      <Link
+    <Article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface p-4 shadow-card">
+      <InternalLink
         href={`/products/${product.slug}`}
         aria-label={`مشاهده محصول ${product.name}`}
       >
         <ProductImage product={product} />
-      </Link>
-      <div className="flex flex-1 flex-col gap-3 px-1 pb-1 pt-5">
-        <h2 className="text-lg font-bold">
-          <Link
+      </InternalLink>
+      <Box className="flex flex-1 flex-col gap-3 px-1 pb-1 pt-5">
+        <Heading level={2} className="text-lg font-bold">
+          <InternalLink
             className="hover:text-brand focus-visible:outline-2 focus-visible:outline-focus"
             href={`/products/${product.slug}`}
           >
             {product.name}
-          </Link>
-        </h2>
-        <p className="flex-1 text-sm leading-7 text-content-muted">
+          </InternalLink>
+        </Heading>
+        <Text className="flex-1 text-sm leading-7 text-content-muted">
           {product.description}
-        </p>
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        </Text>
+        <Box className="flex flex-wrap items-end justify-between gap-3">
           <ProductPrice price={product.price} />
-          <span
+          <InlineText
             className={`text-sm ${product.stock > 0 ? "text-success" : "text-error"}`}
           >
             {product.stock > 0
               ? `موجودی: ${new Intl.NumberFormat("fa-IR").format(product.stock)} عدد`
               : "ناموجود"}
-          </span>
-        </div>
-      </div>
-    </article>
+          </InlineText>
+        </Box>
+      </Box>
+    </Article>
   );
 }

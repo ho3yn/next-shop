@@ -1,10 +1,10 @@
 import { FaqPage } from "@/views/info";
 import { getFaq } from "@/views/info";
 import { HydrateQuery } from "@/shared/api/hydrate";
-import { queryKeys } from "@/shared/api/query-keys";
+import { infoQueryKeys } from "@/views/info";
 export default function Page() {
   return (
-    <HydrateQuery queryKey={queryKeys.faq} queryFn={getFaq}>
+    <HydrateQuery queryKey={infoQueryKeys.faq} queryFn={getFaq}>
       <FaqPage />
     </HydrateQuery>
   );

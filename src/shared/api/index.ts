@@ -8,3 +8,9 @@ export type {
 } from "./content";
 
 export { request, ApiError } from "./request";
+
+export { contentQueryKeys } from "./query-keys";
+
+// Public entry points for the API segment:
+// @/shared/api (requests and content), @/shared/api/hydrate (server hydration),
+// @/shared/api/query-client (query client setup).

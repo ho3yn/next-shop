@@ -1,10 +1,10 @@
 import { ContactPage } from "@/views/info";
 import { getContact } from "@/views/info";
 import { HydrateQuery } from "@/shared/api/hydrate";
-import { queryKeys } from "@/shared/api/query-keys";
+import { infoQueryKeys } from "@/views/info";
 export default function Page() {
   return (
-    <HydrateQuery queryKey={queryKeys.contact} queryFn={getContact}>
+    <HydrateQuery queryKey={infoQueryKeys.contact} queryFn={getContact}>
       <ContactPage />
     </HydrateQuery>
   );

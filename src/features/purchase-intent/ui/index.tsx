@@ -1,10 +1,11 @@
 "use client";
+import { Box, Text } from "@/shared/ui";
 import { useState } from "react";
 import { Button } from "@/shared/ui";
 export function PurchaseIntent({ stock }: { stock: number }) {
   const [message, setMessage] = useState(false);
   return (
-    <div>
+    <Box>
       <Button
         disabled={stock <= 0}
         onClick={() => setMessage(true)}
@@ -13,13 +14,13 @@ export function PurchaseIntent({ stock }: { stock: number }) {
         {stock > 0 ? "خرید محصول" : "ناموجود"}
       </Button>
       {message && (
-        <p
+        <Text
           role="status"
           className="mt-4 rounded-control bg-accent-brand p-4 text-sm leading-7 text-content"
         >
           خرید در این نسخه نمایشی است؛ هنوز سفارشی ثبت نمی‌شود.
-        </p>
+        </Text>
       )}
-    </div>
+    </Box>
   );
 }
