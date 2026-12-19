@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { getContent } from "@/shared/api";
+import { queryKeys } from "@/shared/api/query-keys";
+import { HydrateQuery } from "@/shared/api/hydrate";
 import { SiteShell } from "./providers/site-shell";
-import { MockProvider } from "./providers/mock-provider";
+import { AppProviders } from "./providers/app-providers";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "نکست شاپ",
@@ -12,9 +15,11 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <body>
-        <MockProvider>
-          <SiteShell>{children}</SiteShell>
-        </MockProvider>
+        <AppProviders>
+          <HydrateQuery queryKey={queryKeys.content} queryFn={getContent}>
+            <SiteShell>{children}</SiteShell>
+          </HydrateQuery>
+        </AppProviders>
       </body>
     </html>
   );

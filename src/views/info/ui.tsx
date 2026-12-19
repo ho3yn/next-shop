@@ -1,5 +1,6 @@
 "use client";
-import { useRequest } from "@/shared/api";
+import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/shared/api/query-keys";
 import { AsyncState } from "@/shared/ui";
 import { getAbout, getContact, getFaq } from "./api";
 function Intro({
@@ -23,13 +24,13 @@ function Intro({
 }
 const container = "mx-auto max-w-6xl px-5 py-16 sm:py-24";
 export function AboutPage() {
-  const r = useRequest(getAbout, []);
+  const r = useQuery({ queryKey: queryKeys.about, queryFn: getAbout });
   return (
     <>
-      {r.loading ? (
+      {r.isPending ? (
         <AsyncState />
       ) : r.error || !r.data ? (
-        <AsyncState error retry={r.retry} />
+        <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <div className={container}>
           <Intro {...r.data} />
@@ -50,13 +51,13 @@ export function AboutPage() {
   );
 }
 export function ContactPage() {
-  const r = useRequest(getContact, []);
+  const r = useQuery({ queryKey: queryKeys.contact, queryFn: getContact });
   return (
     <>
-      {r.loading ? (
+      {r.isPending ? (
         <AsyncState />
       ) : r.error || !r.data ? (
-        <AsyncState error retry={r.retry} />
+        <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <div className={container}>
           <Intro {...r.data} />
@@ -90,13 +91,13 @@ export function ContactPage() {
   );
 }
 export function FaqPage() {
-  const r = useRequest(getFaq, []);
+  const r = useQuery({ queryKey: queryKeys.faq, queryFn: getFaq });
   return (
     <>
-      {r.loading ? (
+      {r.isPending ? (
         <AsyncState />
       ) : r.error || !r.data ? (
-        <AsyncState error retry={r.retry} />
+        <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <div className={container}>
           <Intro {...r.data} />

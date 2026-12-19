@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -10,11 +10,21 @@ import {
   Heading,
   Text,
 } from "@/shared/ui";
+import { useAuthModal } from "../model/provider";
 export function AuthModal({ label }: { label: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState(false);
   const id = useId();
+  const isOpen = useAuthModal((s) => s.isOpen);
+  const open = useAuthModal((s) => s.open);
+  const close = useAuthModal((s) => s.close);
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    if (isOpen && !el.open) el.showModal();
+    else if (!isOpen && el.open) el.close();
+  }, [isOpen]);
   return (
     <>
       <Button
@@ -22,14 +32,17 @@ export function AuthModal({ label }: { label: string }) {
         className="text-sm"
         onClick={() => {
           setNotice(false);
-          dialog.current?.showModal();
+          open();
         }}
       >
         {label}
       </Button>
       <Dialog
         ref={dialog}
-        onClose={() => trigger.current?.focus()}
+        onClose={() => {
+          close();
+          trigger.current?.focus();
+        }}
         aria-labelledby={`${id}-title`}
       >
         <DialogHeader
@@ -42,7 +55,7 @@ export function AuthModal({ label }: { label: string }) {
           <Button
             variant="ghost"
             autoFocus
-            onClick={() => dialog.current?.close()}
+            onClick={close}
             aria-label="بستن"
             className="text-xl"
           >

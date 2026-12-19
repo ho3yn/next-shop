@@ -1,6 +1,8 @@
 "use client";
+import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/shared/api/query-keys";
 import Link from "next/link";
-import { ApiError, useRequest } from "@/shared/api";
+import { ApiError } from "@/shared/api";
 import { AsyncState } from "@/shared/ui";
 import {
   ProductCard,
@@ -12,9 +14,10 @@ import {
 import { PurchaseIntent } from "@/features/purchase-intent";
 const container = "mx-auto max-w-6xl px-5 py-16 sm:py-24";
 export function ProductsPage() {
-  const r = useRequest(getProducts, []);
-  if (r.loading) return <AsyncState />;
-  if (r.error || !r.data) return <AsyncState error retry={r.retry} />;
+  const r = useQuery({ queryKey: queryKeys.products, queryFn: getProducts });
+  if (r.isPending) return <AsyncState />;
+  if (r.error || !r.data)
+    return <AsyncState error retry={() => void r.refetch()} />;
   return (
     <div className={container}>
       <p className="text-sm font-bold text-brand">فروشگاه نکست شاپ</p>
@@ -37,8 +40,11 @@ export function ProductsPage() {
   );
 }
 export function ProductPage({ slug }: { slug: string }) {
-  const r = useRequest(() => getProduct(slug), [slug]);
-  if (r.loading) return <AsyncState />;
+  const r = useQuery({
+    queryKey: queryKeys.product(slug),
+    queryFn: () => getProduct(slug),
+  });
+  if (r.isPending) return <AsyncState />;
   if (r.error instanceof ApiError && r.error.status === 404)
     return (
       <div className={container}>
@@ -51,7 +57,8 @@ export function ProductPage({ slug }: { slug: string }) {
         </Link>
       </div>
     );
-  if (r.error || !r.data) return <AsyncState error retry={r.retry} />;
+  if (r.error || !r.data)
+    return <AsyncState error retry={() => void r.refetch()} />;
   const product = r.data;
   return (
     <div className={container}>

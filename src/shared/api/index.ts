@@ -8,4 +8,3 @@ export type {
 } from "./content";
 
 export { request, ApiError } from "./request";
-export { useRequest } from "./use-request";

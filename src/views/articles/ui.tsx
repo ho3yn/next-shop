@@ -1,18 +1,19 @@
 "use client";
+import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/shared/api/query-keys";
 import Link from "next/link";
 import { ApiError } from "@/shared/api";
-import { useRequest } from "@/shared/api";
 import { AsyncState } from "@/shared/ui";
 import { ArticleCard, getArticle, getArticles } from "@/entities/article";
 const container = "mx-auto max-w-6xl px-5 py-16 sm:py-24";
 export function ArticlesPage() {
-  const r = useRequest(getArticles, []);
+  const r = useQuery({ queryKey: queryKeys.articles, queryFn: getArticles });
   return (
     <>
-      {r.loading ? (
+      {r.isPending ? (
         <AsyncState />
       ) : r.error || !r.data ? (
-        <AsyncState error retry={r.retry} />
+        <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <div className={container}>
           <p className="text-sm font-bold text-brand">مجله نکست شاپ</p>
@@ -33,10 +34,13 @@ export function ArticlesPage() {
   );
 }
 export function ArticlePage({ slug }: { slug: string }) {
-  const r = useRequest(() => getArticle(slug), [slug]);
+  const r = useQuery({
+    queryKey: queryKeys.article(slug),
+    queryFn: () => getArticle(slug),
+  });
   return (
     <>
-      {r.loading ? (
+      {r.isPending ? (
         <AsyncState />
       ) : r.error instanceof ApiError && r.error.status === 404 ? (
         <div className={container}>
@@ -49,7 +53,7 @@ export function ArticlePage({ slug }: { slug: string }) {
           </Link>
         </div>
       ) : r.error || !r.data ? (
-        <AsyncState error retry={r.retry} />
+        <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <article className="mx-auto max-w-3xl px-5 py-16 sm:py-24">
           <Link

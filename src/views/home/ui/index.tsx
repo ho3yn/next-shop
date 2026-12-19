@@ -1,42 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
-import { getContent, type Content } from "@/shared/api";
-import { Button, CardGrid, Hero, Text } from "@/shared/ui";
-import { Header } from "@/widgets/header";
-import { Footer } from "@/widgets/footer";
+import { useQuery } from "@tanstack/react-query";
+import { getContent } from "@/shared/api";
+import { queryKeys } from "@/shared/api/query-keys";
+import { AsyncState, CardGrid, Hero } from "@/shared/ui";
 export function Home() {
-  const [data, setData] = useState<Content | null>(null);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setError(false);
-    getContent()
-      .then((result) => {
-        if (active) setData(result);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-  if (error)
-    return (
-      <div className="mx-auto max-w-xl p-8 text-center" role="alert">
-        <Text>دریافت اطلاعات ممکن نشد.</Text>
-        <Button className="mt-4" onClick={() => setAttempt((n) => n + 1)}>
-          تلاش دوباره
-        </Button>
-      </div>
-    );
-  if (!data)
-    return (
-      <div className="p-8 text-center text-content-muted" role="status">
-        در حال بارگذاری...
-      </div>
-    );
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: queryKeys.content,
+    queryFn: getContent,
+  });
+  if (isPending) return <AsyncState />;
+  if (isError || !data)
+    return <AsyncState error retry={() => void refetch()} />;
   return (
     <>
       <Hero

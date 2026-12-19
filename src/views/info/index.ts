@@ -1,1 +1,3 @@
 export { AboutPage, ContactPage, FaqPage } from "./ui";
+
+export { getAbout, getContact, getFaq } from "./api";

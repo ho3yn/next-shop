@@ -18,6 +18,6 @@ export type Faq = {
   intro: string;
   items: { question: string; answer: string }[];
 };
-export const getAbout = () => request<About>("/api/mock/pages/about");
-export const getContact = () => request<Contact>("/api/mock/pages/contact");
-export const getFaq = () => request<Faq>("/api/mock/pages/faq");
+export const getAbout = () => request<About>("/api/pages/about");
+export const getContact = () => request<Contact>("/api/pages/contact");
+export const getFaq = () => request<Faq>("/api/pages/faq");

@@ -1,3 +1,4 @@
+import { request } from "./request";
 export type Link = { label: string; href: string };
 export type HeaderContent = { brand: string; links: Link[]; login: string };
 export type FooterContent = {
@@ -16,8 +17,4 @@ export type Content = {
   footer: FooterContent;
   home: HomeContent;
 };
-export async function getContent(): Promise<Content> {
-  const response = await fetch("/api/mock/content");
-  if (!response.ok) throw new Error("Failed to fetch content");
-  return response.json();
-}
+export const getContent = () => request<Content>("/api/content");

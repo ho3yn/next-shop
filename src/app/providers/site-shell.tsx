@@ -1,20 +1,23 @@
 "use client";
 import type { ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getContent } from "@/shared/api";
-import { useRequest } from "@/shared/api";
-import { AsyncState } from "@/shared/ui";
-import { PageTemplate } from "@/shared/ui";
+import { queryKeys } from "@/shared/api/query-keys";
+import { AsyncState, PageTemplate } from "@/shared/ui";
 import { Header } from "@/widgets/header";
 import { Footer } from "@/widgets/footer";
 export function SiteShell({ children }: { children: ReactNode }) {
-  const result = useRequest(getContent, []);
-  if (result.loading) return <AsyncState />;
-  if (result.error || !result.data)
-    return <AsyncState error retry={result.retry} />;
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: queryKeys.content,
+    queryFn: getContent,
+  });
+  if (isPending) return <AsyncState />;
+  if (isError || !data)
+    return <AsyncState error retry={() => void refetch()} />;
   return (
     <PageTemplate
-      header={<Header data={result.data.header} />}
-      footer={<Footer data={result.data.footer} />}
+      header={<Header data={data.header} />}
+      footer={<Footer data={data.footer} />}
     >
       {children}
     </PageTemplate>
