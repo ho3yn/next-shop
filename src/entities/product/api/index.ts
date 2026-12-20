@@ -1,5 +1,7 @@
+import { z } from "zod";
 import { request } from "@/shared/api";
-import type { Product } from "../model";
-export const getProducts = () => request<Product[]>("/api/products");
+import { productSchema } from "../model";
+export const getProducts = () =>
+  request("/api/products", z.array(productSchema));
 export const getProduct = (slug: string) =>
-  request<Product>(`/api/products/${encodeURIComponent(slug)}`);
+  request(`/api/products/${encodeURIComponent(slug)}`, productSchema);

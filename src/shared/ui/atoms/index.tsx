@@ -15,7 +15,7 @@ export function Button({
     <button
       type={type}
       className={join(
-        "rounded-control font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "rounded-control font-bold motion-safe:transition-colors motion-safe:duration-(--shop-duration-fast) motion-safe:ease-shop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         variant === "primary"
           ? "bg-brand text-on-brand hover:bg-brand-hover px-5 py-3"
           : "px-3 py-2 hover:bg-surface-hover",

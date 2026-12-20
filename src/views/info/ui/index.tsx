@@ -11,7 +11,7 @@ import {
 } from "@/shared/ui";
 import { useQuery } from "@tanstack/react-query";
 import { infoQueryKeys } from "../api/query-keys";
-import { AsyncState } from "@/shared/ui";
+import { AsyncState, RefetchWarning } from "@/shared/ui";
 import { getAbout, getContact, getFaq } from "../api";
 function Intro({
   eyebrow,
@@ -42,10 +42,13 @@ export function AboutPage() {
     <>
       {r.isPending ? (
         <AsyncState />
-      ) : r.error || !r.data ? (
+      ) : !r.data ? (
         <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <Box className={container}>
+          {r.isRefetchError && (
+            <RefetchWarning onRetry={() => void r.refetch()} />
+          )}
           <Intro {...r.data} />
           <Box className="mt-12 grid gap-5 md:grid-cols-2">
             {r.data.sections.map((s) => (
@@ -73,10 +76,13 @@ export function ContactPage() {
     <>
       {r.isPending ? (
         <AsyncState />
-      ) : r.error || !r.data ? (
+      ) : !r.data ? (
         <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <Box className={container}>
+          {r.isRefetchError && (
+            <RefetchWarning onRetry={() => void r.refetch()} />
+          )}
           <Intro {...r.data} />
           <Box className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {r.data.items.map((item) => (
@@ -115,10 +121,13 @@ export function FaqPage() {
     <>
       {r.isPending ? (
         <AsyncState />
-      ) : r.error || !r.data ? (
+      ) : !r.data ? (
         <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <Box className={container}>
+          {r.isRefetchError && (
+            <RefetchWarning onRetry={() => void r.refetch()} />
+          )}
           <Intro {...r.data} />
           <Box className="mt-12 grid max-w-3xl gap-3">
             {r.data.items.map((item) => (

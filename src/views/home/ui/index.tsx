@@ -2,15 +2,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { getContent } from "@/shared/api";
 import { contentQueryKeys } from "@/shared/api";
-import { AsyncState, CardGrid, Hero } from "@/shared/ui";
+import { AsyncState } from "@/shared/ui";
+import { CardGrid, Hero } from "./sections";
 export function Home() {
-  const { data, isPending, isError, refetch } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: contentQueryKeys.content,
     queryFn: getContent,
   });
   if (isPending) return <AsyncState />;
-  if (isError || !data)
-    return <AsyncState error retry={() => void refetch()} />;
+  if (!data) return <AsyncState error retry={() => void refetch()} />;
   return (
     <>
       <Hero

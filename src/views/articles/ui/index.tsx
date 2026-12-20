@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { articleQueryKeys } from "@/entities/article";
 
 import { ApiError } from "@/shared/api";
-import { AsyncState } from "@/shared/ui";
+import { AsyncState, RefetchWarning } from "@/shared/ui";
 import { ArticleCard, getArticle, getArticles } from "@/entities/article";
 const container = "mx-auto max-w-6xl px-5 py-16 sm:py-24";
 export function ArticlesPage() {
@@ -23,10 +23,13 @@ export function ArticlesPage() {
     <>
       {r.isPending ? (
         <AsyncState />
-      ) : r.error || !r.data ? (
+      ) : !r.data ? (
         <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <Box className={container}>
+          {r.isRefetchError && (
+            <RefetchWarning onRetry={() => void r.refetch()} />
+          )}
           <Text className="text-sm font-bold text-brand">مجله نکست شاپ</Text>
           <Heading level={1} className="mt-4 text-3xl font-black sm:text-5xl">
             مقالات و ایده‌ها
@@ -53,7 +56,7 @@ export function ArticlePage({ slug }: { slug: string }) {
     <>
       {r.isPending ? (
         <AsyncState />
-      ) : r.error instanceof ApiError && r.error.status === 404 ? (
+      ) : !r.data && r.error instanceof ApiError && r.error.status === 404 ? (
         <Box className={container}>
           <Heading level={1} className="text-2xl font-bold">
             مقاله پیدا نشد
@@ -65,10 +68,13 @@ export function ArticlePage({ slug }: { slug: string }) {
             بازگشت به مقالات
           </InternalLink>
         </Box>
-      ) : r.error || !r.data ? (
+      ) : !r.data ? (
         <AsyncState error retry={() => void r.refetch()} />
       ) : (
         <Article className="mx-auto max-w-3xl px-5 py-16 sm:py-24">
+          {r.isRefetchError && (
+            <RefetchWarning onRetry={() => void r.refetch()} />
+          )}
           <InternalLink
             href="/articles"
             className="text-sm font-bold text-brand hover:underline"

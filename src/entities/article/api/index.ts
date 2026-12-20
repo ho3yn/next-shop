@@ -1,5 +1,7 @@
+import { z } from "zod";
 import { request } from "@/shared/api";
-import type { Article, ArticleSummary } from "../model";
-export const getArticles = () => request<ArticleSummary[]>("/api/articles");
+import { articleSchema, articleSummarySchema } from "../model";
+export const getArticles = () =>
+  request("/api/articles", z.array(articleSummarySchema));
 export const getArticle = (slug: string) =>
-  request<Article>(`/api/articles/${encodeURIComponent(slug)}`);
+  request(`/api/articles/${encodeURIComponent(slug)}`, articleSchema);

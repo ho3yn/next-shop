@@ -1,6 +1,7 @@
 /* Tailwind's default scales provide the primitive colors, spacing and type sizes.
    Semantic values below are the project's changeable design decisions. */
 :root {
+  color-scheme: light;
   --shop-brand: var(--color-indigo-700);
   --shop-brand-hover: var(--color-indigo-600);
   --shop-on-brand: var(--color-white);
@@ -41,6 +42,7 @@
   --shop-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 }
 @theme inline {
+  --ease-shop: var(--shop-ease-standard);
   --color-brand: var(--shop-brand);
   --color-brand-hover: var(--shop-brand-hover);
   --color-on-brand: var(--shop-on-brand);
@@ -75,4 +77,55 @@
   --radius-card: var(--shop-radius-card);
   --shadow-card: var(--shop-shadow-card);
   --shadow-dialog: var(--shop-shadow-dialog);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --shop-brand: #a5b4fc;
+  --shop-brand-hover: #c7d2fe;
+  --shop-on-brand: #111827;
+  --shop-surface: #1f2937;
+  --shop-surface-muted: #111827;
+  --shop-surface-hover: #374151;
+  --shop-content: #f9fafb;
+  --shop-content-muted: #d1d5db;
+  --shop-border: #4b5563;
+  --shop-border-subtle: #374151;
+  --shop-border-strong: #9ca3af;
+  --shop-focus: #c7d2fe;
+  --shop-success: #86efac;
+  --shop-warning: #fcd34d;
+  --shop-error: #fca5a5;
+  --shop-info: #93c5fd;
+  --shop-accent-brand: #312e81;
+  --shop-accent-warning: #78350f;
+  --shop-accent-success: #064e3b;
+  --shop-overlay: rgb(0 0 0 / 0.7);
+  --shop-shadow-card: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --shop-brand: #a5b4fc;
+    --shop-brand-hover: #c7d2fe;
+    --shop-on-brand: #111827;
+    --shop-surface: #1f2937;
+    --shop-surface-muted: #111827;
+    --shop-surface-hover: #374151;
+    --shop-content: #f9fafb;
+    --shop-content-muted: #d1d5db;
+    --shop-border: #4b5563;
+    --shop-border-subtle: #374151;
+    --shop-border-strong: #9ca3af;
+    --shop-focus: #c7d2fe;
+    --shop-success: #86efac;
+    --shop-warning: #fcd34d;
+    --shop-error: #fca5a5;
+    --shop-info: #93c5fd;
+    --shop-accent-brand: #312e81;
+    --shop-accent-warning: #78350f;
+    --shop-accent-success: #064e3b;
+    --shop-overlay: rgb(0 0 0 / 0.7);
+    --shop-shadow-card: 0 2px 8px rgb(0 0 0 / 0.3);
+  }
 }

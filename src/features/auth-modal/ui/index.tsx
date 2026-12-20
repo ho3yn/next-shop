@@ -1,45 +1,152 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogHeader,
-  Form,
-  FormField,
-  Heading,
-  Text,
-} from "@/shared/ui";
+import { useSession } from "@/entities/session";
+import { ApiError } from "@/shared/api";
+import { Box, Button, Dialog, DialogHeader, Heading, Text } from "@/shared/ui";
 import { useAuthModal } from "../model/provider";
+import {
+  loginWithPassword,
+  requestOtp,
+  verifyOtp,
+  type AuthMode,
+} from "../api";
+import { LoginForm } from "./login-form";
+import { MobileForm } from "./mobile-form";
+import { OtpForm } from "./otp-form";
+function message(error: unknown, operation: "password" | "send" | "verify") {
+  if (error instanceof ApiError) {
+    if (error.status === 401)
+      return operation === "password"
+        ? "شماره موبایل یا رمز عبور اشتباه است."
+        : "کد واردشده صحیح نیست.";
+    if (error.status === 409)
+      return "این شماره قبلاً ثبت‌نام کرده است. وارد شوید.";
+    if (error.status === 404)
+      return "حسابی برای این شماره پیدا نشد؛ ابتدا ثبت‌نام کنید.";
+    if (error.status === 429) return "برای دریافت مجدد کد کمی صبر کنید.";
+    if (error.status === 410) return "کد منقضی شده است؛ کد جدید درخواست کنید.";
+    if (error.status === 400) return "اطلاعات واردشده معتبر نیست.";
+  }
+  return "ارتباط با سرویس ممکن نشد. دوباره تلاش کنید.";
+}
 export function AuthModal({ label }: { label: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const [notice, setNotice] = useState(false);
+  const version = useRef(0);
   const id = useId();
   const isOpen = useAuthModal((s) => s.isOpen);
   const open = useAuthModal((s) => s.open);
   const close = useAuthModal((s) => s.close);
+  const user = useSession((s) => s.user);
+  const login = useSession((s) => s.login);
+  const logout = useSession((s) => s.logout);
+  const [mode, setMode] = useState<AuthMode>("login");
+  const [step, setStep] = useState<"password" | "mobile" | "otp">("password");
+  const [challenge, setChallenge] = useState<{
+    id: string;
+    mobile: string;
+    deadline: number;
+  } | null>(null);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
     if (isOpen && !el.open) el.showModal();
     else if (!isOpen && el.open) el.close();
   }, [isOpen]);
+  function reset() {
+    version.current++;
+    setMode("login");
+    setStep("password");
+    setChallenge(null);
+    setError("");
+  }
+  function switchMode(next: AuthMode) {
+    version.current++;
+    setMode(next);
+    setStep(next === "login" ? "password" : "mobile");
+    setChallenge(null);
+    setError("");
+  }
+  async function passwordSubmit(mobile: string, password: string) {
+    if (busy.current) return;
+    busy.current = true;
+    setPending(true);
+    const current = version.current;
+    setError("");
+    try {
+      const result = await loginWithPassword(mobile, password);
+      if (current !== version.current) return;
+      login(result.user);
+      close();
+    } catch (e) {
+      if (current === version.current) setError(message(e, "password"));
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }
+  async function send(mobile: string) {
+    if (busy.current) return;
+    busy.current = true;
+    setPending(true);
+    const current = version.current;
+    setError("");
+    try {
+      const result = await requestOtp(mobile, mode);
+      if (current !== version.current) return;
+      setChallenge({
+        id: result.challengeId,
+        mobile,
+        deadline: Date.now() + result.retryAfterSeconds * 1000,
+      });
+      setStep("otp");
+    } catch (e) {
+      if (current === version.current) setError(message(e, "send"));
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }
+  async function verify(code: string) {
+    if (!challenge || busy.current) return;
+    busy.current = true;
+    setPending(true);
+    const current = version.current;
+    setError("");
+    try {
+      const result = await verifyOtp(challenge.id, code);
+      if (current !== version.current) return;
+      login(result.user);
+      close();
+    } catch (e) {
+      if (current === version.current) setError(message(e, "verify"));
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }
   return (
     <>
       <Button
         ref={trigger}
         className="text-sm"
         onClick={() => {
-          setNotice(false);
+          reset();
           open();
         }}
       >
-        {label}
+        {user ? "حساب کاربری" : label}
       </Button>
       <Dialog
         ref={dialog}
+        onCancel={() => {
+          version.current++;
+        }}
         onClose={() => {
+          reset();
           close();
           trigger.current?.focus();
         }}
@@ -48,44 +155,90 @@ export function AuthModal({ label }: { label: string }) {
         <DialogHeader
           title={
             <Heading id={`${id}-title`} className="text-xl font-bold">
-              ورود یا ثبت‌نام
+              {user ? "حساب کاربری" : mode === "login" ? "ورود" : "ثبت‌نام"}
             </Heading>
           }
         >
           <Button
             variant="ghost"
             autoFocus
-            onClick={close}
+            onClick={() => {
+              version.current++;
+              close();
+            }}
             aria-label="بستن"
             className="text-xl"
           >
             ×
           </Button>
         </DialogHeader>
-        <Text className="mt-3 text-sm leading-7 text-content-muted">
-          شماره موبایل خود را وارد کنید. این فرم فقط نمایشی است.
-        </Text>
-        <Form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setNotice(true);
-          }}
-          className="mt-6 grid gap-3"
-        >
-          <FormField
-            id={`${id}-phone`}
-            label="شماره موبایل"
-            type="tel"
-            dir="ltr"
-            placeholder="09123456789"
-          />
-          <Button type="submit">ادامه</Button>
-          {notice && (
-            <Text role="status" className="text-sm text-content-muted">
-              این بخش فعلاً نمایشی است و اطلاعاتی ارسال نمی‌شود.
-            </Text>
-          )}
-        </Form>
+        {isOpen &&
+          (user ? (
+            <Box className="mt-5 grid gap-4">
+              <Text className="leading-7">
+                با شماره <span dir="ltr">{user.mobile}</span> وارد شده‌اید.
+              </Text>
+              <Button
+                onClick={() => {
+                  logout();
+                  close();
+                }}
+              >
+                خروج از حساب نمایشی
+              </Button>
+            </Box>
+          ) : (
+            <>
+              <Text className="mt-3 text-sm leading-7 text-content-muted">
+                این بخش آزمایشی است و پیامکی ارسال نمی‌شود.
+              </Text>
+              {step === "password" ? (
+                <LoginForm
+                  pending={pending}
+                  error={error}
+                  onSubmit={passwordSubmit}
+                  onOtp={() => {
+                    setError("");
+                    setStep("mobile");
+                  }}
+                />
+              ) : step === "mobile" ? (
+                <MobileForm
+                  key={mode}
+                  mode={mode}
+                  pending={pending}
+                  error={error}
+                  onSubmit={send}
+                />
+              ) : challenge ? (
+                <OtpForm
+                  key={challenge.id}
+                  mobile={challenge.mobile}
+                  deadline={challenge.deadline}
+                  pending={pending}
+                  error={error}
+                  onSubmit={verify}
+                  onResend={() => send(challenge.mobile)}
+                  onBack={() => {
+                    version.current++;
+                    setError("");
+                    setChallenge(null);
+                    setStep("mobile");
+                  }}
+                />
+              ) : null}
+              <Button
+                variant="ghost"
+                disabled={pending}
+                className="mt-4 text-sm text-brand disabled:opacity-50"
+                onClick={() =>
+                  switchMode(mode === "login" ? "register" : "login")
+                }
+              >
+                {mode === "login" ? "حساب ندارید؟ ثبت‌نام" : "حساب دارید؟ ورود"}
+              </Button>
+            </>
+          ))}
       </Dialog>
     </>
   );

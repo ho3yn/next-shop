@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { productQueryKeys } from "@/entities/product";
 
 import { ApiError } from "@/shared/api";
-import { AsyncState } from "@/shared/ui";
+import { AsyncState, RefetchWarning } from "@/shared/ui";
 import {
   ProductCard,
   ProductImage,
@@ -20,10 +20,10 @@ export function ProductsPage() {
     queryFn: getProducts,
   });
   if (r.isPending) return <AsyncState />;
-  if (r.error || !r.data)
-    return <AsyncState error retry={() => void r.refetch()} />;
+  if (!r.data) return <AsyncState error retry={() => void r.refetch()} />;
   return (
     <Box className={container}>
+      {r.isRefetchError && <RefetchWarning onRetry={() => void r.refetch()} />}
       <Text className="text-sm font-bold text-brand">فروشگاه نکست شاپ</Text>
       <Heading level={1} className="mt-4 text-3xl font-black sm:text-5xl">
         محصولات
@@ -51,7 +51,7 @@ export function ProductPage({ slug }: { slug: string }) {
     queryFn: () => getProduct(slug),
   });
   if (r.isPending) return <AsyncState />;
-  if (r.error instanceof ApiError && r.error.status === 404)
+  if (!r.data && r.error instanceof ApiError && r.error.status === 404)
     return (
       <Box className={container}>
         <Heading level={1} className="text-2xl font-bold">
@@ -65,11 +65,11 @@ export function ProductPage({ slug }: { slug: string }) {
         </InternalLink>
       </Box>
     );
-  if (r.error || !r.data)
-    return <AsyncState error retry={() => void r.refetch()} />;
+  if (!r.data) return <AsyncState error retry={() => void r.refetch()} />;
   const product = r.data;
   return (
     <Box className={container}>
+      {r.isRefetchError && <RefetchWarning onRetry={() => void r.refetch()} />}
       <InternalLink
         href="/products"
         className="text-sm font-bold text-brand hover:underline"
@@ -100,7 +100,11 @@ export function ProductPage({ slug }: { slug: string }) {
             </Text>
           </Box>
           <Box className="mt-6 w-full">
-            <PurchaseIntent key={product.slug} stock={product.stock} />
+            <PurchaseIntent
+              key={product.slug}
+              slug={product.slug}
+              stock={product.stock}
+            />
           </Box>
         </Section>
       </Box>
