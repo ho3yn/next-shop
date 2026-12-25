@@ -1,8 +1,9 @@
 "use client";
+import { Box } from "../atoms";
 import { Button } from "../atoms";
 export function RefetchWarning({ onRetry }: { onRetry: () => void }) {
   return (
-    <div
+    <Box
       role="status"
       className="mx-auto max-w-6xl px-5 pt-4 text-sm text-content-muted"
     >
@@ -10,6 +11,6 @@ export function RefetchWarning({ onRetry }: { onRetry: () => void }) {
       <Button variant="ghost" onClick={onRetry}>
         تلاش دوباره
       </Button>
-    </div>
+    </Box>
   );
 }

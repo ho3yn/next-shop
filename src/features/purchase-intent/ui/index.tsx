@@ -1,4 +1,5 @@
 "use client";
+import { Box } from "@/shared/ui";
 import { useState } from "react";
 import { useCart } from "@/entities/cart";
 import { Button, InternalLink } from "@/shared/ui";
@@ -13,7 +14,7 @@ export function PurchaseIntent({
   const ready = useCart((s) => s.ready);
   const add = useCart((s) => s.add);
   return (
-    <div>
+    <Box>
       <Button
         disabled={!ready || stock <= 0}
         onClick={() =>
@@ -28,7 +29,7 @@ export function PurchaseIntent({
         {stock > 0 ? "افزودن به سبد خرید" : "ناموجود"}
       </Button>
       {message && (
-        <div
+        <Box
           role="status"
           className="mt-4 rounded-control bg-accent-brand p-4 text-sm leading-7 text-content"
         >
@@ -36,8 +37,8 @@ export function PurchaseIntent({
           <InternalLink href="/cart" className="font-bold underline">
             مشاهده سبد خرید
           </InternalLink>
-        </div>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { Box } from "@/shared/ui";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getContent, contentQueryKeys } from "@/shared/api";
@@ -11,7 +12,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     queryFn: getContent,
   });
   const notice = isError ? (
-    <div
+    <Box
       role="status"
       className="bg-accent-warning px-5 py-3 text-center text-sm text-content"
     >
@@ -19,7 +20,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <Button variant="ghost" onClick={() => void refetch()}>
         تلاش دوباره
       </Button>
-    </div>
+    </Box>
   ) : null;
   return (
     <>
@@ -31,9 +32,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <Header data={data.header} />
             </>
           ) : isPending ? (
-            <div role="status" className="p-4 text-center text-content-muted">
+            <Box role="status" className="p-4 text-center text-content-muted">
               در حال دریافت اطلاعات سایت...
-            </div>
+            </Box>
           ) : (
             notice
           )

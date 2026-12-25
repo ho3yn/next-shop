@@ -1,63 +1,62 @@
 "use client";
+import { formatNumber } from "@/shared/lib/format";
+import { useCartProducts } from "@/features/cart-products";
+import { Article, Box, Heading, InlineText, Text } from "@/shared/ui";
 import { useCart } from "@/entities/cart";
-import { Button, InternalLink } from "@/shared/ui";
-import {
-  useCartProducts,
-  OrderSummary,
-  EmptyCart,
-  CartLoadError,
-  money,
-} from "@/widgets/cart-summary";
+import { Button, ButtonLink } from "@/shared/ui";
+import { OrderSummary, EmptyCart, CartLoadError } from "@/widgets/cart-summary";
 export function CartPage() {
   const { items, ready, query, rows, invalid, count, total } =
     useCartProducts();
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:py-20">
-      <h1 className="text-3xl font-black">سبد خرید</h1>
-      <p className="mt-3 text-content-muted">
+    <Box className="mx-auto max-w-6xl px-5 py-12 sm:py-20">
+      <Heading level={1} className="text-3xl font-black">
+        سبد خرید
+      </Heading>
+      <Text className="mt-3 text-content-muted">
         محصولات انتخاب‌شده را بررسی کنید.
-      </p>
-      <div className="mt-8">
+      </Text>
+      <Box className="mt-8">
         {!ready ? (
-          <p role="status">در حال بارگذاری سبد خرید...</p>
+          <Text role="status">در حال بارگذاری سبد خرید...</Text>
         ) : items.length === 0 ? (
           <EmptyCart />
         ) : query.isPending ? (
-          <p role="status">در حال دریافت اطلاعات محصولات...</p>
+          <Text role="status">در حال دریافت اطلاعات محصولات...</Text>
         ) : !query.data ? (
           <CartLoadError retry={() => void query.refetch()} />
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
-            <div className="space-y-4">
+          <Box className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
+            <Box className="space-y-4">
               {query.isRefetchError && (
-                <p role="status" className="text-error">
+                <Text role="status" className="text-error">
                   دریافت قیمت جدید ممکن نشد. برای ادامه اتصال را بررسی کنید.
-                </p>
+                </Text>
               )}
               {rows.map(({ item, product }) => (
-                <article
+                <Article
                   key={item.slug}
                   className="rounded-card border border-border bg-surface p-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <h2 className="font-bold">
+                  <Box className="flex flex-wrap items-start justify-between gap-4">
+                    <Box>
+                      <Heading level={2} className="font-bold">
                         {product?.name ?? "محصول در دسترس نیست"}
-                      </h2>
-                      <p className="mt-2 text-sm text-content-muted">
+                      </Heading>
+                      <Text className="mt-2 text-sm text-content-muted">
                         {product
-                          ? `قیمت واحد: ${money(product.price)} تومان`
+                          ? `قیمت واحد: ${formatNumber(product.price)} تومان`
                           : "این محصول دیگر در فهرست نیست."}
-                      </p>
+                      </Text>
                       {product && item.quantity > product.stock && (
-                        <p role="status" className="mt-2 text-sm text-error">
+                        <Text role="status" className="mt-2 text-sm text-error">
                           تعداد انتخابی از موجودی فعلی بیشتر است؛ تعداد را اصلاح
                           کنید.
-                        </p>
+                        </Text>
                       )}
-                    </div>
+                    </Box>
                     <Button
                       variant="ghost"
                       onClick={() => remove(item.slug)}
@@ -65,9 +64,9 @@ export function CartPage() {
                     >
                       حذف
                     </Button>
-                  </div>
+                  </Box>
                   {product && (
-                    <div className="mt-4 flex items-center gap-3">
+                    <Box className="mt-4 flex items-center gap-3">
                       <Button
                         variant="ghost"
                         aria-label={`کاهش تعداد ${product.name}`}
@@ -83,7 +82,9 @@ export function CartPage() {
                       >
                         −
                       </Button>
-                      <span aria-live="polite">{money(item.quantity)}</span>
+                      <InlineText aria-live="polite">
+                        {formatNumber(item.quantity)}
+                      </InlineText>
                       <Button
                         variant="ghost"
                         aria-label={`افزایش تعداد ${product.name}`}
@@ -99,29 +100,26 @@ export function CartPage() {
                       >
                         +
                       </Button>
-                    </div>
+                    </Box>
                   )}
-                </article>
+                </Article>
               ))}
-            </div>
-            <div>
+            </Box>
+            <Box>
               <OrderSummary rows={rows} count={count} total={total} />
               {invalid || query.isError ? (
-                <p className="mt-4 text-sm text-error">
+                <Text className="mt-4 text-sm text-error">
                   برای ادامه موجودی و اتصال را بررسی کنید.
-                </p>
+                </Text>
               ) : (
-                <InternalLink
-                  href="/checkout"
-                  className="mt-4 block rounded-control bg-brand px-5 py-3 text-center font-bold text-on-brand hover:bg-brand-hover"
-                >
+                <ButtonLink href="/checkout" className="mt-4 block">
                   ادامه و تسویه حساب
-                </InternalLink>
+                </ButtonLink>
               )}
-            </div>
-          </div>
+            </Box>
+          </Box>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

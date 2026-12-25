@@ -1,4 +1,4 @@
-import { Article, Box, Heading, Link, Section, Text } from "@/shared/ui";
+import { Article, Box, Heading, ButtonLink, Section, Text } from "@/shared/ui";
 export function ContentCard({
   title,
   description,
@@ -53,12 +53,9 @@ export function Hero({
       <Text className="mt-5 max-w-2xl leading-8 text-content-muted">
         {description}
       </Text>
-      <Link
-        href={actionHref}
-        className="mt-8 inline-block rounded-control bg-brand px-6 py-3 font-bold text-on-brand hover:bg-brand-hover"
-      >
+      <ButtonLink href={actionHref} className="mt-8 px-6">
         {actionLabel}
-      </Link>
+      </ButtonLink>
     </Section>
   );
 }

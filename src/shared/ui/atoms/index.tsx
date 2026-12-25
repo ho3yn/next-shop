@@ -15,9 +15,9 @@ export function Button({
     <button
       type={type}
       className={join(
-        "rounded-control font-bold motion-safe:transition-colors motion-safe:duration-(--shop-duration-fast) motion-safe:ease-shop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "rounded-control font-bold disabled:cursor-not-allowed disabled:opacity-(--shop-control-disabled-opacity) motion-safe:transition-colors motion-safe:duration-(--shop-duration-fast) motion-safe:ease-shop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         variant === "primary"
-          ? "bg-brand text-on-brand hover:bg-brand-hover px-5 py-3"
+          ? "bg-brand text-on-brand hover:bg-brand-hover px-button-x py-control-y"
           : "px-3 py-2 hover:bg-surface-hover",
         className,
       )}
@@ -36,16 +36,10 @@ export function Link({ className, ...props }: ComponentProps<"a">) {
     />
   );
 }
+const controlStyles =
+  "w-full rounded-control border border-border-strong bg-surface px-control-x py-control-y text-content focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-(--shop-control-disabled-opacity)";
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return (
-    <input
-      className={join(
-        "w-full rounded-control border border-border-strong bg-surface px-4 py-3 text-content focus-visible:outline-2 focus-visible:outline-focus",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <input className={join(controlStyles, className)} {...props} />;
 }
 export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={join("text-sm font-bold", className)} {...props} />;
@@ -111,4 +105,37 @@ export function Details(props: ComponentProps<"details">) {
 }
 export function Summary(props: ComponentProps<"summary">) {
   return <summary {...props} />;
+}
+
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea className={join(controlStyles, className)} {...props} />;
+}
+export function Select({ className, ...props }: ComponentProps<"select">) {
+  return <select className={join(controlStyles, className)} {...props} />;
+}
+export function Option(props: ComponentProps<"option">) {
+  return <option {...props} />;
+}
+export function Aside(props: ComponentProps<"aside">) {
+  return <aside {...props} />;
+}
+export function List(props: ComponentProps<"ul">) {
+  return <ul {...props} />;
+}
+export function ListItem(props: ComponentProps<"li">) {
+  return <li {...props} />;
+}
+export function ButtonLink({
+  className,
+  ...props
+}: ComponentProps<typeof NextLink>) {
+  return (
+    <NextLink
+      className={join(
+        "inline-block rounded-control bg-brand px-button-x py-control-y text-center font-bold text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        className,
+      )}
+      {...props}
+    />
+  );
 }

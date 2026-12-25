@@ -1,11 +1,12 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
-import { handleAuth } from "./auth.mjs";
+import { handleAuth, initializeAuth, getSession, logoutSession } from "./auth.mjs";
 
 const data = JSON.parse(
   await readFile(new URL("./data.json", import.meta.url), "utf8"),
 );
+initializeAuth(data.authUsers ?? []);
 const port = Number(process.env.PORT || 4000);
 const host = process.env.HOST || "127.0.0.1";
 const allowedOrigins = new Set(
@@ -103,6 +104,7 @@ createServer(async (req, res) => {
   res.setHeader("Vary", "Origin");
   if (origin && allowedOrigins.has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     res.setHeader(
       "Access-Control-Allow-Headers",
@@ -122,6 +124,17 @@ createServer(async (req, res) => {
     return send(res, 400, { message: "Invalid URL" });
   }
   prune();
+  if (pathname.startsWith("/api/auth/") && origin && !allowedOrigins.has(origin)) return send(res, 403, { message: "Origin not allowed" });
+  if (req.method === "GET" && pathname === "/api/auth/session") {
+    const result = getSession(req.headers.cookie);
+    if (result.cookie) res.setHeader("Set-Cookie", result.cookie);
+    return send(res, result.status, result.body);
+  }
+  if (req.method === "POST" && pathname === "/api/auth/logout") {
+    const result = logoutSession(req.headers.cookie);
+    res.setHeader("Set-Cookie", result.cookie);
+    return send(res, result.status, result.body);
+  }
   if (req.method === "POST" && pathname.startsWith("/api/auth/")) {
     if (
       !req.headers["content-type"]?.toLowerCase().startsWith("application/json")
@@ -133,7 +146,8 @@ createServer(async (req, res) => {
     } catch {
       return send(res, 400, { message: "Invalid request" });
     }
-    const result = handleAuth(pathname, input);
+    const result = handleAuth(pathname, input, req.headers.cookie);
+    if (result?.cookie) res.setHeader("Set-Cookie", result.cookie);
     return result
       ? send(res, result.status, result.body)
       : send(res, 404, { message: "Not found" });

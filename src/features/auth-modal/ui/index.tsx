@@ -1,6 +1,7 @@
 "use client";
+import { InlineText } from "@/shared/ui";
 import { useEffect, useId, useRef, useState } from "react";
-import { useSession } from "@/entities/session";
+import { useSession, endSession } from "@/entities/session";
 import { ApiError } from "@/shared/api";
 import { Box, Button, Dialog, DialogHeader, Heading, Text } from "@/shared/ui";
 import { useAuthModal } from "../model/provider";
@@ -38,6 +39,7 @@ export function AuthModal({ label }: { label: string }) {
   const open = useAuthModal((s) => s.open);
   const close = useAuthModal((s) => s.close);
   const user = useSession((s) => s.user);
+  const sessionStatus = useSession((s) => s.status);
   const login = useSession((s) => s.login);
   const logout = useSession((s) => s.logout);
   const [mode, setMode] = useState<AuthMode>("login");
@@ -133,12 +135,17 @@ export function AuthModal({ label }: { label: string }) {
       <Button
         ref={trigger}
         className="text-sm"
+        disabled={sessionStatus === "loading"}
         onClick={() => {
           reset();
           open();
         }}
       >
-        {user ? "حساب کاربری" : label}
+        {sessionStatus === "loading"
+          ? "در حال بررسی حساب..."
+          : user
+            ? "حساب کاربری"
+            : label}
       </Button>
       <Dialog
         ref={dialog}
@@ -176,16 +183,32 @@ export function AuthModal({ label }: { label: string }) {
           (user ? (
             <Box className="mt-5 grid gap-4">
               <Text className="leading-7">
-                با شماره <span dir="ltr">{user.mobile}</span> وارد شده‌اید.
+                با شماره <InlineText dir="ltr">{user.mobile}</InlineText> وارد
+                شده‌اید.
               </Text>
               <Button
-                onClick={() => {
-                  logout();
-                  close();
+                disabled={pending}
+                onClick={async () => {
+                  setPending(true);
+                  setError("");
+                  try {
+                    await endSession();
+                    logout();
+                    close();
+                  } catch {
+                    setError("خروج ممکن نشد. دوباره تلاش کنید.");
+                  } finally {
+                    setPending(false);
+                  }
                 }}
               >
-                خروج از حساب نمایشی
+                {pending ? "در حال خروج..." : "خروج از حساب نمایشی"}
               </Button>
+              {error && (
+                <Text role="alert" className="text-sm text-error">
+                  {error}
+                </Text>
+              )}
             </Box>
           ) : (
             <>

@@ -1,9 +1,18 @@
+import { formatNumber } from "@/shared/lib/format";
+import {
+  Aside,
+  Box,
+  Heading,
+  InlineText,
+  List,
+  ListItem,
+  Text,
+} from "@/shared/ui";
 import { Button, InternalLink } from "@/shared/ui";
 import type { CartItem } from "@/entities/cart";
 import type { Product } from "@/entities/product";
 export type CartRow = { item: CartItem; product?: Product };
-export const money = (value: number) =>
-  new Intl.NumberFormat("fa-IR").format(value);
+
 export function OrderSummary({
   rows,
   count,
@@ -14,50 +23,55 @@ export function OrderSummary({
   total: number;
 }) {
   return (
-    <aside
+    <Aside
       className="rounded-card border border-border bg-surface p-6 shadow-card"
       aria-label="خلاصه سفارش"
     >
-      <h2 className="text-xl font-bold">خلاصه سفارش</h2>
-      <ul className="mt-5 space-y-3">
+      <Heading level={2} className="text-xl font-bold">
+        خلاصه سفارش
+      </Heading>
+      <List className="mt-5 space-y-3">
         {rows.map(({ item, product }) => (
-          <li
+          <ListItem
             key={item.slug}
             className="flex justify-between gap-4 text-sm leading-7"
           >
-            <span>
-              {product?.name ?? "محصول در دسترس نیست"} × {money(item.quantity)}
-            </span>
-            <span>{product ? money(product.price * item.quantity) : "—"}</span>
-          </li>
+            <InlineText>
+              {product?.name ?? "محصول در دسترس نیست"} ×{" "}
+              {formatNumber(item.quantity)}
+            </InlineText>
+            <InlineText>
+              {product ? formatNumber(product.price * item.quantity) : "—"}
+            </InlineText>
+          </ListItem>
         ))}
-      </ul>
-      <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
-        <p>تعداد کالا: {money(count)} عدد</p>
-        <p className="flex justify-between gap-3 font-bold">
-          <span>مجموع</span>
-          <span>{money(total)} تومان</span>
-        </p>
-      </div>
-    </aside>
+      </List>
+      <Box className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
+        <Text>تعداد کالا: {formatNumber(count)} عدد</Text>
+        <Text className="flex justify-between gap-3 font-bold">
+          <InlineText>مجموع</InlineText>
+          <InlineText>{formatNumber(total)} تومان</InlineText>
+        </Text>
+      </Box>
+    </Aside>
   );
 }
 export function EmptyCart() {
   return (
-    <div className="rounded-card border border-border bg-surface p-8 text-center">
-      <p>سبد خرید شما خالی است.</p>
+    <Box className="rounded-card border border-border bg-surface p-8 text-center">
+      <Text>سبد خرید شما خالی است.</Text>
       <InternalLink
         href="/products"
         className="mt-4 inline-block font-bold text-brand underline"
       >
         مشاهده محصولات
       </InternalLink>
-    </div>
+    </Box>
   );
 }
 export function CartLoadError({ retry }: { retry: () => void }) {
   return (
-    <div
+    <Box
       role="alert"
       className="rounded-card border border-border bg-surface p-6"
     >
@@ -65,6 +79,6 @@ export function CartLoadError({ retry }: { retry: () => void }) {
       <Button variant="ghost" onClick={retry}>
         تلاش دوباره
       </Button>
-    </div>
+    </Box>
   );
 }

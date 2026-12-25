@@ -1,4 +1,5 @@
 "use client";
+import { InlineText } from "@/shared/ui";
 import { InternalLink } from "@/shared/ui";
 import { useCart } from "../model/provider";
 export function CartLink() {
@@ -18,9 +19,9 @@ export function CartLink() {
     >
       سبد خرید{" "}
       {ready && (
-        <span aria-hidden="true">
+        <InlineText aria-hidden="true">
           ({new Intl.NumberFormat("fa-IR").format(count)})
-        </span>
+        </InlineText>
       )}
     </InternalLink>
   );

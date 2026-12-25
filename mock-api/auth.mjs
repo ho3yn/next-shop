@@ -1,9 +1,37 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomInt, randomBytes } from "node:crypto";
 
-// Demonstration data only. This module is not a production authentication service.
-const users = new Map([
-  ["09120000000", { mobile: "09120000000", password: "Test1234" }],
-]);
+// Disposable in-memory mock; never use as a production authentication service.
+let users = new Map();
+const sessions = new Map();
+const sessionTtlMs = 24 * 60 * 60 * 1000;
+export function initializeAuth(seedUsers) {
+  users = new Map(seedUsers.map(user => [user.mobile, { ...user }]));
+}
+const cookieName = "next_shop_mock_session";
+const sessionCookie = (token, maxAge) => `${cookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+function cookieToken(header = "") {
+  const entry = header.split(";").map(part => part.trim()).find(part => part.startsWith(`${cookieName}=`));
+  return entry?.slice(cookieName.length + 1);
+}
+export function getSession(cookieHeader) {
+  const token = cookieToken(cookieHeader);
+  const session = token && sessions.get(token);
+  if (!session) return { status: 200, body: { user: null } };
+  if (session.expires <= Date.now()) { sessions.delete(token); return { status: 200, body: { user: null }, cookie: sessionCookie("", 0) }; }
+  return { status: 200, body: { user: { mobile: session.mobile } } };
+}
+export function logoutSession(cookieHeader) {
+  const token = cookieToken(cookieHeader);
+  if (token) sessions.delete(token);
+  return { status: 200, body: { ok: true }, cookie: sessionCookie("", 0) };
+}
+function createSession(mobile, oldCookie) {
+  const old = cookieToken(oldCookie);
+  if (old) sessions.delete(old);
+  const token = randomBytes(32).toString("hex");
+  sessions.set(token, { mobile, expires: Date.now() + sessionTtlMs });
+  return { status: 200, body: { user: { mobile } }, cookie: sessionCookie(token, sessionTtlMs / 1000) };
+}
 const challenges = new Map();
 const cooldowns = new Map();
 const mobilePattern = /^09\d{9}$/;
@@ -13,10 +41,11 @@ const ok = (body) => ({ status: 200, body });
 const fail = (status, message) => ({ status, body: { message } });
 function cleanup() {
   const now = Date.now();
+  for (const [token, session] of sessions) if (session.expires <= now) sessions.delete(token);
   for (const [id, c] of challenges) if (c.expires <= now) challenges.delete(id);
   for (const [key, until] of cooldowns) if (until <= now) cooldowns.delete(key);
 }
-export function handleAuth(path, input) {
+export function handleAuth(path, input, cookieHeader) {
   cleanup();
   if (!input || typeof input !== "object" || Array.isArray(input))
     return fail(400, "Invalid input");
@@ -32,7 +61,7 @@ export function handleAuth(path, input) {
     const account = users.get(mobile);
     if (!account || !account.password || account.password !== password)
       return fail(401, "Invalid credentials");
-    return ok({ user: { mobile: account.mobile } });
+    return createSession(account.mobile, cookieHeader);
   }
   if (path === "/api/auth/otp/request") {
     const { mobile, mode } = input;
@@ -53,7 +82,9 @@ export function handleAuth(path, input) {
       return fail(503, "Service busy");
     for (const [id, c] of challenges) if (c.key === key) challenges.delete(id);
     const challengeId = randomUUID();
+    const code = String(randomInt(0, 100000)).padStart(5, "0");
     challenges.set(challengeId, {
+      code,
       mobile,
       mode,
       key,
@@ -61,6 +92,7 @@ export function handleAuth(path, input) {
       attempts: 0,
     });
     cooldowns.set(key, Date.now() + retryMs);
+    console.log(`[Mock OTP] ${mobile}: ${code}`);
     return ok({ challengeId, retryAfterSeconds: 60 });
   }
   if (path === "/api/auth/otp/verify") {
@@ -74,7 +106,7 @@ export function handleAuth(path, input) {
       return fail(400, "Invalid input");
     const challenge = challenges.get(challengeId);
     if (!challenge) return fail(410, "Challenge expired");
-    if (code !== "11111") {
+    if (code !== challenge.code) {
       challenge.attempts++;
       if (challenge.attempts >= 5) challenges.delete(challengeId);
       return fail(401, "Incorrect code");
@@ -86,7 +118,7 @@ export function handleAuth(path, input) {
       users.set(challenge.mobile, { mobile: challenge.mobile });
     } else if (!users.has(challenge.mobile))
       return fail(404, "Account not found");
-    return ok({ user: { mobile: challenge.mobile } });
+    return createSession(challenge.mobile, cookieHeader);
   }
   return null;
 }

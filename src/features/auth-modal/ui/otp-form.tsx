@@ -1,4 +1,5 @@
 "use client";
+import { Box, InlineText } from "@/shared/ui";
 import { useId, useState, type FormEvent } from "react";
 import { Button, Form, FormField, Text } from "@/shared/ui";
 import { normalizeDigits } from "../model/mobile";
@@ -37,7 +38,8 @@ export function OtpForm({
   return (
     <Form onSubmit={submit} className="mt-5 grid gap-3">
       <Text className="text-sm leading-7 text-content-muted">
-        کد نمایشی برای شماره <span dir="ltr">{mobile}</span> را وارد کنید.
+        کد نمایشی برای شماره <InlineText dir="ltr">{mobile}</InlineText> را وارد
+        کنید.
       </Text>
       <FormField
         id={`${id}-otp`}
@@ -60,7 +62,7 @@ export function OtpForm({
           {localError || error}
         </Text>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <Box className="flex flex-wrap items-center justify-between gap-2">
         <Button
           type="button"
           variant="ghost"
@@ -81,7 +83,7 @@ export function OtpForm({
             ? `ارسال مجدد تا ${new Intl.NumberFormat("fa-IR").format(seconds)} ثانیه`
             : "ارسال مجدد کد"}
         </Button>
-      </div>
+      </Box>
     </Form>
   );
 }
