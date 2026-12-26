@@ -1,4 +1,4 @@
-export { getProduct, getProducts } from "./api";
+export { getProduct, getProducts, searchProducts } from "./api";
 export { ProductCard, ProductImage, ProductPrice } from "./ui";
 export type { Product } from "./model";
 

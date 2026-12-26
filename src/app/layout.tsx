@@ -6,8 +6,8 @@ import { SiteShell } from "./providers/site-shell";
 import { AppProviders } from "./providers/app-providers";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "نکست شاپ",
-  description: "نمونه اولیه نکست شاپ",
+  title: "موتو پارت",
+  description: "فروشگاه نمونه قطعات موتورسیکلت",
 };
 export default function RootLayout({
   children,

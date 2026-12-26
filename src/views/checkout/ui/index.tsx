@@ -3,7 +3,15 @@ import { useCartProducts } from "@/features/cart-products";
 import { Box, Heading, Text } from "@/shared/ui";
 import { useCheckout, CheckoutForm } from "@/features/checkout";
 import { OrderSummary, EmptyCart, CartLoadError } from "@/widgets/cart-summary";
+import { SessionAccess } from "@/widgets/session-access";
 export function CheckoutPage() {
+  return (
+    <SessionAccess>
+      <CheckoutContent />
+    </SessionAccess>
+  );
+}
+function CheckoutContent() {
   const { items, ready, query, rows, invalid, count, total } =
     useCartProducts();
   const { submit, error, submitting } = useCheckout({

@@ -30,16 +30,15 @@ function message(error: unknown, operation: "password" | "send" | "verify") {
   }
   return "ارتباط با سرویس ممکن نشد. دوباره تلاش کنید.";
 }
-export function AuthModal({ label }: { label: string }) {
+export function AuthModal() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const version = useRef(0);
   const id = useId();
   const isOpen = useAuthModal((s) => s.isOpen);
-  const open = useAuthModal((s) => s.open);
+  const allowRegister = useAuthModal((s) => s.allowRegister);
   const close = useAuthModal((s) => s.close);
   const user = useSession((s) => s.user);
-  const sessionStatus = useSession((s) => s.status);
   const login = useSession((s) => s.login);
   const logout = useSession((s) => s.logout);
   const [mode, setMode] = useState<AuthMode>("login");
@@ -55,9 +54,23 @@ export function AuthModal({ label }: { label: string }) {
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
-    if (isOpen && !el.open) el.showModal();
-    else if (!isOpen && el.open) el.close();
+    if (isOpen && !el.open) {
+      opener.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      el.showModal();
+    } else if (!isOpen && el.open) el.close();
   }, [isOpen]);
+  useEffect(() => {
+    if (!allowRegister && mode === "register") {
+      version.current++;
+      setMode("login");
+      setStep("password");
+      setChallenge(null);
+      setError("");
+    }
+  }, [allowRegister, mode]);
   function reset() {
     version.current++;
     setMode("login");
@@ -80,8 +93,8 @@ export function AuthModal({ label }: { label: string }) {
     setError("");
     try {
       const result = await loginWithPassword(mobile, password);
-      if (current !== version.current) return;
       login(result.user);
+      if (current !== version.current) return;
       close();
     } catch (e) {
       if (current === version.current) setError(message(e, "password"));
@@ -120,8 +133,8 @@ export function AuthModal({ label }: { label: string }) {
     setError("");
     try {
       const result = await verifyOtp(challenge.id, code);
-      if (current !== version.current) return;
       login(result.user);
+      if (current !== version.current) return;
       close();
     } catch (e) {
       if (current === version.current) setError(message(e, "verify"));
@@ -132,21 +145,6 @@ export function AuthModal({ label }: { label: string }) {
   }
   return (
     <>
-      <Button
-        ref={trigger}
-        className="text-sm"
-        disabled={sessionStatus === "loading"}
-        onClick={() => {
-          reset();
-          open();
-        }}
-      >
-        {sessionStatus === "loading"
-          ? "در حال بررسی حساب..."
-          : user
-            ? "حساب کاربری"
-            : label}
-      </Button>
       <Dialog
         ref={dialog}
         onCancel={() => {
@@ -155,7 +153,7 @@ export function AuthModal({ label }: { label: string }) {
         onClose={() => {
           reset();
           close();
-          trigger.current?.focus();
+          if (opener.current?.isConnected) opener.current.focus();
         }}
         aria-labelledby={`${id}-title`}
       >
@@ -250,16 +248,35 @@ export function AuthModal({ label }: { label: string }) {
                   }}
                 />
               ) : null}
-              <Button
-                variant="ghost"
-                disabled={pending}
-                className="mt-4 text-sm text-brand disabled:opacity-50"
-                onClick={() =>
-                  switchMode(mode === "login" ? "register" : "login")
-                }
-              >
-                {mode === "login" ? "حساب ندارید؟ ثبت‌نام" : "حساب دارید؟ ورود"}
-              </Button>
+              {mode === "login" && step !== "password" && (
+                <Button
+                  variant="ghost"
+                  disabled={pending}
+                  className="mt-3 text-sm text-brand"
+                  onClick={() => {
+                    version.current++;
+                    setError("");
+                    setChallenge(null);
+                    setStep("password");
+                  }}
+                >
+                  ورود با رمز عبور
+                </Button>
+              )}
+              {allowRegister && (
+                <Button
+                  variant="ghost"
+                  disabled={pending}
+                  className="mt-4 text-sm text-brand disabled:opacity-50"
+                  onClick={() =>
+                    switchMode(mode === "login" ? "register" : "login")
+                  }
+                >
+                  {mode === "login"
+                    ? "حساب ندارید؟ ثبت‌نام"
+                    : "حساب دارید؟ ورود"}
+                </Button>
+              )}
             </>
           ))}
       </Dialog>

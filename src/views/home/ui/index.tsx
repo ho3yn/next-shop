@@ -16,7 +16,7 @@ export function Home() {
       <Hero
         title={data.home.title}
         description={data.home.description}
-        eyebrow="به نکست شاپ خوش آمدید"
+        eyebrow="به موتو پارت خوش آمدید"
         actionLabel="دیدن نمونه‌ها"
         actionHref="#items"
       />

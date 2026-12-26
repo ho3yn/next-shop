@@ -5,19 +5,26 @@ let users = new Map();
 const sessions = new Map();
 const sessionTtlMs = 24 * 60 * 60 * 1000;
 export function initializeAuth(seedUsers) {
-  users = new Map(seedUsers.map(user => [user.mobile, { ...user }]));
+  users = new Map(seedUsers.map((user) => [user.mobile, { ...user }]));
 }
 const cookieName = "next_shop_mock_session";
-const sessionCookie = (token, maxAge) => `${cookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+const sessionCookie = (token, maxAge) =>
+  `${cookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 function cookieToken(header = "") {
-  const entry = header.split(";").map(part => part.trim()).find(part => part.startsWith(`${cookieName}=`));
+  const entry = header
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${cookieName}=`));
   return entry?.slice(cookieName.length + 1);
 }
 export function getSession(cookieHeader) {
   const token = cookieToken(cookieHeader);
   const session = token && sessions.get(token);
   if (!session) return { status: 200, body: { user: null } };
-  if (session.expires <= Date.now()) { sessions.delete(token); return { status: 200, body: { user: null }, cookie: sessionCookie("", 0) }; }
+  if (session.expires <= Date.now()) {
+    sessions.delete(token);
+    return { status: 200, body: { user: null }, cookie: sessionCookie("", 0) };
+  }
   return { status: 200, body: { user: { mobile: session.mobile } } };
 }
 export function logoutSession(cookieHeader) {
@@ -30,7 +37,11 @@ function createSession(mobile, oldCookie) {
   if (old) sessions.delete(old);
   const token = randomBytes(32).toString("hex");
   sessions.set(token, { mobile, expires: Date.now() + sessionTtlMs });
-  return { status: 200, body: { user: { mobile } }, cookie: sessionCookie(token, sessionTtlMs / 1000) };
+  return {
+    status: 200,
+    body: { user: { mobile } },
+    cookie: sessionCookie(token, sessionTtlMs / 1000),
+  };
 }
 const challenges = new Map();
 const cooldowns = new Map();
@@ -41,7 +52,8 @@ const ok = (body) => ({ status: 200, body });
 const fail = (status, message) => ({ status, body: { message } });
 function cleanup() {
   const now = Date.now();
-  for (const [token, session] of sessions) if (session.expires <= now) sessions.delete(token);
+  for (const [token, session] of sessions)
+    if (session.expires <= now) sessions.delete(token);
   for (const [id, c] of challenges) if (c.expires <= now) challenges.delete(id);
   for (const [key, until] of cooldowns) if (until <= now) cooldowns.delete(key);
 }
@@ -121,4 +133,13 @@ export function handleAuth(path, input, cookieHeader) {
     return createSession(challenge.mobile, cookieHeader);
   }
   return null;
+}
+
+// Admin management shares the same mobile-keyed user registry as customer auth.
+export function listUsers() {
+  return [...users.values()].map(({ mobile }) => ({ mobile }));
+}
+export function ensureUser(mobile) {
+  const user = users.get(mobile);
+  if (!user) users.set(mobile, { mobile, password: "test1234" });
 }

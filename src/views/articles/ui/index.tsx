@@ -30,12 +30,12 @@ export function ArticlesPage() {
           {r.isRefetchError && (
             <RefetchWarning onRetry={() => void r.refetch()} />
           )}
-          <Text className="text-sm font-bold text-brand">مجله نکست شاپ</Text>
+          <Text className="text-sm font-bold text-brand">مجله موتو پارت</Text>
           <Heading level={1} className="mt-4 text-3xl font-black sm:text-5xl">
             مقالات و ایده‌ها
           </Heading>
           <Text className="mt-5 max-w-2xl leading-8 text-content-muted">
-            یادداشت‌هایی برای انتخاب آگاهانه و زندگی روزمره.
+            یادداشت‌هایی درباره نگهداری و قطعات موتورسیکلت.
           </Text>
           <Box className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {r.data.map((a) => (

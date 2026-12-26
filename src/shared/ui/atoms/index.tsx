@@ -139,3 +139,19 @@ export function ButtonLink({
     />
   );
 }
+
+export function Checkbox({
+  className,
+  ...props
+}: Omit<ComponentProps<"input">, "type">) {
+  return (
+    <input
+      type="checkbox"
+      className={join(
+        "size-4 accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        className,
+      )}
+      {...props}
+    />
+  );
+}

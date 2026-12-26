@@ -24,12 +24,12 @@ export function ProductsPage() {
   return (
     <Box className={container}>
       {r.isRefetchError && <RefetchWarning onRetry={() => void r.refetch()} />}
-      <Text className="text-sm font-bold text-brand">فروشگاه نکست شاپ</Text>
+      <Text className="text-sm font-bold text-brand">فروشگاه موتو پارت</Text>
       <Heading level={1} className="mt-4 text-3xl font-black sm:text-5xl">
         محصولات
       </Heading>
       <Text className="mt-5 max-w-2xl leading-8 text-content-muted">
-        انتخاب‌هایی ساده برای همراهی در زندگی روزمره.
+        قطعات و لوازم عمومی برای نگهداری و موتورسواری.
       </Text>
       {r.data.length ? (
         <Box className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -79,7 +79,9 @@ export function ProductPage({ slug }: { slug: string }) {
       <Box className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-16">
         <ProductImage product={product} priority />
         <Section className="flex flex-col items-start justify-center">
-          <Text className="text-sm font-bold text-brand">محصولات نکست شاپ</Text>
+          <Text className="text-sm font-bold text-brand">
+            محصولات موتو پارت
+          </Text>
           <Heading
             level={1}
             className="mt-4 text-3xl font-black leading-tight sm:text-4xl"

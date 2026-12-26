@@ -1,16 +1,20 @@
 "use client";
 import { Box } from "@/shared/ui";
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getContent, contentQueryKeys } from "@/shared/api";
 import { Button, PageTemplate } from "@/shared/ui";
 import { Header } from "@/widgets/header";
 import { Footer } from "@/widgets/footer";
 export function SiteShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const { data, isError, isPending, refetch } = useQuery({
     queryKey: contentQueryKeys.content,
     queryFn: getContent,
   });
+  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/"))
+    return children;
   const notice = isError ? (
     <Box
       role="status"

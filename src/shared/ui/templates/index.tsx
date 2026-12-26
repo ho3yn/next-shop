@@ -10,9 +10,12 @@ export function PageTemplate({
   footer: ReactNode;
 }) {
   return (
-    <Box id="home" className="min-h-screen bg-surface-muted text-content">
+    <Box
+      id="home"
+      className="flex min-h-screen flex-col bg-surface-muted text-content"
+    >
       {header}
-      <Main>{children}</Main>
+      <Main className="flex-1">{children}</Main>
       {footer}
     </Box>
   );

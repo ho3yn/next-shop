@@ -7,11 +7,13 @@ export type SessionState = {
   logout: () => void;
   restore: (user: SessionUser | null) => void;
   fail: () => void;
+  begin: () => void;
 };
 export const createSessionStore = () =>
   createStore<SessionState>()((set) => ({
     user: null,
     status: "loading",
+    begin: () => set({ status: "loading" }),
     login: (user) => set({ user, status: "ready" }),
     logout: () => set({ user: null, status: "ready" }),
     restore: (user) =>

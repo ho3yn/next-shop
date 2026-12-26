@@ -13,6 +13,8 @@ type CartState = {
   add: (slug: string, stock: number) => boolean;
   setQuantity: (slug: string, quantity: number, stock: number) => void;
   remove: (slug: string) => void;
+  paidOrders: string[];
+  completeOrder: (id: string, items: CartItem[]) => void;
 };
 export const createCartStore = () =>
   createStore<CartState>()(
@@ -20,6 +22,20 @@ export const createCartStore = () =>
       (set, get) => ({
         items: [],
         ready: false,
+        paidOrders: [],
+        completeOrder: (id, purchased) => {
+          if (get().paidOrders.includes(id)) return;
+          set({
+            paidOrders: [...get().paidOrders, id].slice(-100),
+            items: get().items.flatMap((item) => {
+              const quantity =
+                item.quantity -
+                (purchased.find((line) => line.slug === item.slug)?.quantity ??
+                  0);
+              return quantity > 0 ? [{ ...item, quantity }] : [];
+            }),
+          });
+        },
         setReady: () => set({ ready: true }),
         add: (slug, stock) => {
           const items = get().items;
@@ -60,11 +76,17 @@ export const createCartStore = () =>
       {
         name: "next-shop-cart-v1",
         storage: createJSONStorage(() => localStorage),
-        partialize: (state) => ({ items: state.items }),
+        partialize: (state) => ({
+          items: state.items,
+          paidOrders: state.paidOrders,
+        }),
         skipHydration: true,
         merge: (persisted, current) => {
           const parsed = z
-            .object({ items: z.array(itemSchema).max(100) })
+            .object({
+              items: z.array(itemSchema).max(100),
+              paidOrders: z.array(z.string().uuid()).max(100).default([]),
+            })
             .safeParse(persisted);
           if (
             !parsed.success ||
@@ -72,7 +94,11 @@ export const createCartStore = () =>
               parsed.data.items.length
           )
             return current;
-          return { ...current, items: parsed.data.items };
+          return {
+            ...current,
+            items: parsed.data.items,
+            paidOrders: parsed.data.paidOrders,
+          };
         },
       },
     ),
