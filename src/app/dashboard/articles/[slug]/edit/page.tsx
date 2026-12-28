@@ -1,4 +1,4 @@
-import { DashboardArticleEditor } from "@/views/dashboard";
+import { DashboardArticleEditor } from "@/views/dashboard-articles";
 export default async function Page({
   params,
 }: {

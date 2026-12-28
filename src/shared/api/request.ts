@@ -13,24 +13,27 @@ export class ResponseValidationError extends Error {
     this.name = "ResponseValidationError";
   }
 }
+type HttpErrorObserver = (
+  path: string,
+  status: number,
+  context?: string,
+) => void;
+let httpErrorObserver: HttpErrorObserver | undefined;
+export function setHttpErrorObserver(observer: HttpErrorObserver) {
+  httpErrorObserver = observer;
+}
 export async function request<T>(
   path: string,
   schema: z.ZodType<T>,
   options: RequestInit = {},
+  context?: string,
 ): Promise<T> {
   const res = await fetch(`${apiBase}${path}`, {
     ...options,
     cache: "no-store",
   });
   if (!res.ok) {
-    if (
-      typeof window !== "undefined" &&
-      res.status === 401 &&
-      (path.startsWith("/api/account/") ||
-        path.startsWith("/api/admin/") ||
-        path.startsWith("/api/checkout"))
-    )
-      window.dispatchEvent(new Event("shop-session-check"));
+    httpErrorObserver?.(path, res.status, context);
     throw new ApiError(res.status);
   }
   let body: unknown;

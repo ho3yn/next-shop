@@ -13,7 +13,7 @@ import {
   Text,
 } from "@/shared/ui";
 import { formatNumber } from "@/shared/lib/format";
-import { orderStatusLabels } from "@/shared/lib/order-status";
+import { orderStatusLabels } from "@/entities/order";
 const date = (value: string) =>
   new Date(value).toLocaleDateString("fa-IR", {
     year: "numeric",

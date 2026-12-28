@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { adminRequest, request } from "@/shared/api";
-import { orderStatusSchema, type OrderStatus } from "@/shared/lib/order-status";
+import { orderStatusSchema, type OrderStatus } from "@/entities/order/@x/admin";
 const admin = z.object({
   mobile: z.string(),
   name: z.string(),

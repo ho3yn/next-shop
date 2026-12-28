@@ -1,4 +1,4 @@
-import { DashboardArticles } from "@/views/dashboard";
+import { DashboardArticles } from "@/views/dashboard-articles";
 export default function Page() {
   return <DashboardArticles />;
 }

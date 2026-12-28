@@ -27,7 +27,8 @@ async function check(file) {
     const [to, targetSlice, ...rest] = rel.split(sep);
     if (!layers.includes(from) || !layers.includes(to)) return;
     const internalSlice = from === to && slice === targetSlice;
-    if (layers.indexOf(to) > layers.indexOf(from) || (from === to && slices.has(from) && !internalSlice) || (slices.has(to) && !internalSlice && rest.length > 0))
+    const crossEntityApi = from === "entities" && to === "entities" && rest.length === 2 && rest[0] === "@x" && rest[1] === slice;
+    if (layers.indexOf(to) > layers.indexOf(from) || (from === to && slices.has(from) && !internalSlice && !crossEntityApi) || (slices.has(to) && !internalSlice && !crossEntityApi && rest.length > 0))
       errors.push(`${file}: invalid dependency ${specifier}`);
   }
   function visit(node) {

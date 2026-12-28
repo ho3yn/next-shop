@@ -1,4 +1,4 @@
-import { DashboardProductEditor } from "@/views/dashboard";
+import { DashboardProductEditor } from "@/views/dashboard-products";
 export default async function Page({
   params,
 }: {

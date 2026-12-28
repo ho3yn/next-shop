@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { request } from "@/shared/api";
-import { orderStatusSchema } from "@/shared/lib/order-status";
+import { orderStatusSchema } from "../model/order-status";
 const itemSchema = z.object({
   slug: z.string(),
   name: z.string(),

@@ -1,0 +1,1 @@
+export { DashboardAdmins } from "./ui";

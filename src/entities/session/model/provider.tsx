@@ -7,24 +7,27 @@ import {
   type ReactNode,
 } from "react";
 import { useStore } from "zustand";
-import { useQueryClient } from "@tanstack/react-query";
-import { clearPrivateCache } from "./private-cache";
 import {
   createSessionStore,
   type SessionStore,
   type SessionState,
 } from "./store";
 const Context = createContext<SessionStore | null>(null);
-export function SessionProvider({ children }: { children: ReactNode }) {
+export function SessionProvider({
+  children,
+  onUserChange,
+}: {
+  children: ReactNode;
+  onUserChange: () => void;
+}) {
   const store = useRef<SessionStore | null>(null);
   if (!store.current) store.current = createSessionStore();
-  const client = useQueryClient();
   useEffect(() => {
     const current = store.current!;
     const signalKey = "next-shop-session-change";
     const unsubscribe = current.subscribe((next, previous) => {
       if (next.user?.mobile === previous.user?.mobile) return;
-      clearPrivateCache(client);
+      onUserChange();
       try {
         localStorage.setItem(signalKey, crypto.randomUUID());
       } catch {}
@@ -56,7 +59,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("shop-session-check", onExpired);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [client]);
+  }, [onUserChange]);
   return <Context.Provider value={store.current}>{children}</Context.Provider>;
 }
 export function useSession<T>(selector: (state: SessionState) => T) {

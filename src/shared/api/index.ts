@@ -7,7 +7,7 @@ export type {
   Link,
 } from "./content";
 
-export { request, ApiError } from "./request";
+export { request, ApiError, setHttpErrorObserver } from "./request";
 export { adminRequest } from "./admin-request";
 
 export { contentQueryKeys } from "./query-keys";
