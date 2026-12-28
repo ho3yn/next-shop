@@ -7,5 +7,6 @@ export const productSchema = z.object({
   image: z.string(),
   imageAlt: z.string(),
   stock: z.number().int().nonnegative(),
+  categoryIds: z.array(z.string()).optional(),
 });
 export type Product = z.infer<typeof productSchema>;

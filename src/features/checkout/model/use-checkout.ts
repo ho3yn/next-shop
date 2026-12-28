@@ -2,8 +2,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { getSession, useSession } from "@/entities/session";
-import { ApiError } from "@/shared/api";
 import type { CartItem } from "@/entities/cart";
 import type { Product } from "@/entities/product";
 import { createCheckout, type CheckoutInput } from "../api";
@@ -21,8 +19,6 @@ export function useCheckout({
   }>;
 }) {
   const router = useRouter();
-  const login = useSession((s) => s.login);
-  const logout = useSession((s) => s.logout);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const busy = useRef(false);
@@ -89,13 +85,6 @@ export function useCheckout({
       });
       router.push(`/payment/${session.id}`);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        try {
-          const result = await getSession();
-          if (result.user) login(result.user);
-          else logout();
-        } catch {}
-      }
       setError(
         "ایجاد نشست پرداخت نمایشی ممکن نشد. موجودی و اتصال را بررسی و دوباره تلاش کنید.",
       );

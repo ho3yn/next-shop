@@ -2,7 +2,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getSession, useSession, endSession } from "@/entities/session";
+import { useSession, endSession } from "@/entities/session";
 import { adminKeys, getAdminSession } from "@/entities/admin";
 import { useAuthModal } from "@/features/auth-modal";
 import { ApiError } from "@/shared/api";
@@ -23,15 +23,17 @@ const links = [
   { href: "/dashboard/users", label: "کاربران" },
   { href: "/dashboard/admins", label: "مدیریت ادمین‌ها" },
   { href: "/dashboard/roles", label: "نقش‌ها و مجوزها" },
+  { href: "/dashboard/products", label: "مدیریت محصولات" },
+  { href: "/dashboard/categories", label: "دسته‌بندی محصولات" },
+  { href: "/dashboard/articles", label: "مدیریت مقالات" },
+  { href: "/dashboard/article-categories", label: "دسته‌بندی مقالات" },
 ];
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const user = useSession((s) => s.user);
   const status = useSession((s) => s.status);
-  const logout = useSession((s) => s.logout);
+  const recheck = useSession((s) => s.recheck);
   const begin = useSession((s) => s.begin);
-  const restore = useSession((s) => s.restore);
-  const fail = useSession((s) => s.fail);
   const open = useAuthModal((s) => s.open);
   const prompted = useRef(false);
   const client = useQueryClient();
@@ -51,9 +53,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     } else if (user) prompted.current = false;
   }, [status, user, open]);
   useEffect(() => {
-    if (query.error instanceof ApiError && query.error.status === 401) logout();
-  }, [query.error, logout]);
-  useEffect(() => {
     const refresh = () => {
       if (user)
         void client.invalidateQueries({
@@ -66,11 +65,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   }, [client, user]);
   async function retry() {
     begin();
-    try {
-      restore((await getSession()).user);
-    } catch {
-      fail();
-    }
+    await recheck();
   }
   if (status === "loading") return <AsyncState />;
   if (status === "error")
@@ -99,7 +94,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             onClick={async () => {
               try {
                 await endSession();
-                logout();
+                await recheck();
               } catch {}
             }}
           >
@@ -148,7 +143,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             onClick={async () => {
               try {
                 await endSession();
-                logout();
+                await recheck();
               } catch {}
             }}
           >

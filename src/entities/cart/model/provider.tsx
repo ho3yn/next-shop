@@ -17,6 +17,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     Promise.resolve(store.persist?.rehydrate())
       .catch(() => {})
       .finally(() => store.getState().setReady());
+    const sync = (event: StorageEvent) => {
+      if (event.key === "next-shop-cart-v1" && event.newValue !== null)
+        void store.persist?.rehydrate();
+      else if (
+        (event.key === "next-shop-cart-v1" || event.key === null) &&
+        event.newValue === null
+      )
+        store.getState().reset();
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
   return <Context.Provider value={ref.current}>{children}</Context.Provider>;
 }

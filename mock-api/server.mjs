@@ -1,6 +1,10 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { readFileSync, writeFileSync, renameSync, unlinkSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
+import { createCatalog } from "./catalog.mjs";
+import { createArticles } from "./articles.mjs";
 import {
   handleAuth,
   initializeAuth,
@@ -8,12 +12,96 @@ import {
   logoutSession,
   listUsers,
   ensureUser,
+  snapshotUsers,
 } from "./auth.mjs";
 
 const data = JSON.parse(
   await readFile(new URL("./data.json", import.meta.url), "utf8"),
 );
-initializeAuth(data.authUsers ?? []);
+const storagePath =
+  process.env.MOCK_DATA_PATH ||
+  fileURLToPath(new URL("./state.json", import.meta.url));
+let saved;
+function validateState(state) {
+  if (
+    !state ||
+    state.version !== 1 ||
+    ![
+      "products",
+      "articles",
+      "users",
+      "categories",
+      "articleCategories",
+      "orders",
+      "profiles",
+      "admins",
+      "roles",
+      "adminRoles",
+    ].every((key) => Array.isArray(state[key]))
+  )
+    return false;
+  const validTree = (categories) => {
+    const map = new Map(categories.map((c) => [c.id, c]));
+    if (map.size !== categories.length) return false;
+    return categories.every((c) => {
+      if (
+        !c ||
+        typeof c.id !== "string" ||
+        typeof c.name !== "string" ||
+        !(c.parentId === null || typeof c.parentId === "string")
+      )
+        return false;
+      const visited = new Set([c.id]);
+      for (let id = c.parentId; id; id = map.get(id)?.parentId) {
+        if (visited.has(id) || !map.has(id)) return false;
+        visited.add(id);
+      }
+      return true;
+    });
+  };
+  const validEntries = (entries) =>
+    entries.every(
+      (entry) =>
+        Array.isArray(entry) &&
+        entry.length === 2 &&
+        typeof entry[0] === "string",
+    );
+  const validLinks = (items, categories) =>
+    items.every(
+      (item) =>
+        item &&
+        typeof item.slug === "string" &&
+        Array.isArray(item.categoryIds) &&
+        item.categoryIds.every((id) => categories.some((c) => c.id === id)),
+    );
+  return (
+    validTree(state.categories) &&
+    validTree(state.articleCategories) &&
+    validLinks(state.products, state.categories) &&
+    validLinks(state.articles, state.articleCategories) &&
+    state.users.every((user) => user && typeof user.mobile === "string") &&
+    [
+      state.orders,
+      state.profiles,
+      state.admins,
+      state.roles,
+      state.adminRoles,
+    ].every(validEntries)
+  );
+}
+try {
+  saved = JSON.parse(readFileSync(storagePath, "utf8"));
+  if (!validateState(saved)) throw new Error("Invalid state format");
+} catch (error) {
+  if (error.code !== "ENOENT")
+    throw new Error(`Cannot load mock state: ${error.message}`);
+}
+if (saved) {
+  data.products = saved.products;
+  data.articles = saved.articles;
+}
+initializeAuth(saved?.users ?? data.authUsers ?? []);
+const catalog = createCatalog(data.products, saved?.categories);
 const port = Number(process.env.PORT || 4000);
 const host = process.env.HOST || "127.0.0.1";
 const allowedOrigins = new Set(
@@ -24,14 +112,28 @@ const allowedOrigins = new Set(
 );
 const sessions = new Map();
 const attempts = new Map();
-const orders = new Map();
-const profiles = new Map();
-const admins = new Map([
-  [
-    "09120000000",
-    { mobile: "09120000000", name: "مدیر نمونه", email: "admin@example.test" },
+const orders = new Map(saved?.orders ?? []);
+for (const order of orders.values())
+  if (order.status === "paid") order.status = "awaiting_confirmation";
+const orderStatuses = [
+  "awaiting_confirmation",
+  "preparing",
+  "shipping",
+  "delivered",
+];
+const profiles = new Map(saved?.profiles ?? []);
+const admins = new Map(
+  saved?.admins ?? [
+    [
+      "09120000000",
+      {
+        mobile: "09120000000",
+        name: "مدیر نمونه",
+        email: "admin@example.test",
+      },
+    ],
   ],
-]);
+);
 const permissions = Object.freeze([
   { id: "orders.read", name: "مشاهده سفارش‌ها" },
   { id: "orders.manage", name: "مدیریت سفارش‌ها" },
@@ -39,12 +141,77 @@ const permissions = Object.freeze([
   { id: "users.read", name: "مشاهده کاربران" },
   { id: "admins.manage", name: "مدیریت ادمین‌ها" },
 ]);
-const roles = new Map();
-const adminRoles = new Map();
+const roles = new Map(saved?.roles ?? []);
+const adminRoles = new Map(saved?.adminRoles ?? []);
+const articleCategories = new Map(
+  (saved?.articleCategories ?? []).map((category) => [category.id, category]),
+);
+if (!saved) {
+  const seedCategories = new Map();
+  for (const article of data.articles) {
+    if (typeof article.category !== "string" || !article.category.trim())
+      continue;
+    let id = seedCategories.get(article.category);
+    if (!id) {
+      id = randomUUID();
+      seedCategories.set(article.category, id);
+      articleCategories.set(id, { id, name: article.category, parentId: null });
+    }
+    article.categoryIds = [id];
+  }
+}
+for (const article of data.articles) {
+  article.categoryIds ??= [];
+  article.createdAt ??= null;
+  article.image ??= "/images/products/moto-oil.svg";
+}
+const articles = createArticles(data.articles, articleCategories);
+function persist() {
+  const state = {
+    version: 1,
+    products: data.products,
+    articles: data.articles,
+    users: snapshotUsers(),
+    categories: catalog.categories(),
+    articleCategories: [...articleCategories.values()],
+    orders: [...orders],
+    profiles: [...profiles],
+    admins: [...admins],
+    roles: [...roles],
+    adminRoles: [...adminRoles],
+  };
+  const temp = `${storagePath}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temp, JSON.stringify(state, null, 2), {
+      encoding: "utf8",
+      mode: 0o600,
+    });
+    renameSync(temp, storagePath);
+  } catch (error) {
+    try {
+      unlinkSync(temp);
+    } catch {}
+    throw error;
+  }
+}
 const lifetime = 30 * 60 * 1000;
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function send(res, status, result) {
+  if (res.req.method === "POST" && status >= 200 && status < 300) {
+    try {
+      persist();
+    } catch (error) {
+      console.error("Mock persistence failed:", error);
+      res.writeHead(500, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({ message: "Could not save data; service stopping" }),
+      );
+      process.exitCode = 1;
+      res.once("finish", () => process.exit(1));
+      return;
+    }
+  }
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
@@ -65,7 +232,7 @@ async function readJson(req) {
   const chunks = [];
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 16384) throw new Error("too large");
+    if (size > 65536) throw new Error("too large");
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -197,6 +364,51 @@ createServer(async (req, res) => {
     if (!user) return send(res, 401, { message: "Login required" });
     if (!admins.has(user.mobile))
       return send(res, 403, { message: "Admin access required" });
+    if (pathname.startsWith("/api/admin/catalog/")) {
+      let input;
+      if (req.method === "POST") {
+        if (
+          !req.headers["content-type"]
+            ?.toLowerCase()
+            .startsWith("application/json")
+        )
+          return send(res, 415, { message: "Expected JSON" });
+        try {
+          input = await readJson(req);
+        } catch {
+          return send(res, 400, { message: "Invalid request" });
+        }
+      }
+      const result = catalog(req.method, pathname, url, input);
+      return result
+        ? send(res, result.status, result.body)
+        : send(res, 404, { message: "Not found" });
+    }
+    if (
+      pathname === "/api/admin/articles" ||
+      pathname.startsWith("/api/admin/articles/") ||
+      pathname === "/api/admin/article-categories" ||
+      pathname.startsWith("/api/admin/article-categories/")
+    ) {
+      let input;
+      if (req.method === "POST") {
+        if (
+          !req.headers["content-type"]
+            ?.toLowerCase()
+            .startsWith("application/json")
+        )
+          return send(res, 415, { message: "Expected JSON" });
+        try {
+          input = await readJson(req);
+        } catch {
+          return send(res, 400, { message: "Invalid request" });
+        }
+      }
+      const result = articles(req.method, pathname, input);
+      return result
+        ? send(res, result.status, result.body)
+        : send(res, 404, { message: "Not found" });
+    }
     if (req.method === "GET" && pathname === "/api/admin/summary") {
       const date = new Intl.DateTimeFormat("en-US-u-ca-persian", {
         timeZone: "Asia/Tehran",
@@ -230,7 +442,8 @@ createServer(async (req, res) => {
         lowStock: data.products.filter((p) => p.stock > 0 && p.stock <= 5)
           .length,
         outOfStock: data.products.filter((p) => p.stock === 0).length,
-        shipped: null,
+        shipped: all.filter((o) => o.status === "shipping").length,
+        delivered: all.filter((o) => o.status === "delivered").length,
         timeZone: "Asia/Tehran",
       });
     }
@@ -341,6 +554,29 @@ createServer(async (req, res) => {
           name: admins.get(mobile)?.name ?? "",
         })),
       );
+    if (req.method === "POST" && pathname === "/api/admin/orders/advance") {
+      if (
+        !req.headers["content-type"]
+          ?.toLowerCase()
+          .startsWith("application/json")
+      )
+        return send(res, 415, { message: "Expected JSON" });
+      let input;
+      try {
+        input = await readJson(req);
+      } catch {
+        return send(res, 400, { message: "Invalid request" });
+      }
+      const order = orders.get(input?.id);
+      if (!order) return send(res, 404, { message: "Order not found" });
+      const index = orderStatuses.indexOf(input.expectedStatus);
+      if (index < 0 || index >= orderStatuses.length - 1)
+        return send(res, 400, { message: "Invalid transition" });
+      if (order.status !== input.expectedStatus)
+        return send(res, 409, { message: "Order status has changed" });
+      order.status = orderStatuses[index + 1];
+      return send(res, 200, order);
+    }
     if (req.method === "GET" && pathname === "/api/admin/orders")
       return send(res, 200, [...orders.values()].reverse());
     if (req.method === "GET" && pathname === "/api/admin/admins")
@@ -484,7 +720,7 @@ createServer(async (req, res) => {
           lastName: session.lastName,
           address: session.address,
           items: session.items,
-          status: "paid",
+          status: "awaiting_confirmation",
         });
         session.orderId = orderId;
         session.status = "paid";
@@ -578,16 +814,23 @@ createServer(async (req, res) => {
             normalize(product.name).includes(term),
           );
   } else if (pathname === "/api/products") result = data.products;
+  else if (pathname === "/api/product-categories")
+    result = catalog.categories();
   else if (pathname.startsWith("/api/products/"))
     result = data.products.find(
       (item) => item.slug === pathname.slice("/api/products/".length),
     );
   else if (pathname === "/api/articles")
-    result = data.articles.map(({ paragraphs, ...summary }) => summary);
+    result = data.articles.map((article) => {
+      const { paragraphs, ...summary } = articles.publicArticle(article);
+      return summary;
+    });
   else if (pathname.startsWith("/api/articles/"))
     result = data.articles.find(
       (item) => item.slug === pathname.slice("/api/articles/".length),
     );
+  if (result && pathname.startsWith("/api/articles/"))
+    result = articles.publicArticle(result);
   return send(
     res,
     result === undefined ? 404 : 200,

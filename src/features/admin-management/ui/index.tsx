@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addAdmin, adminKeys, getAdmins, removeAdmin } from "@/entities/admin";
 import { ApiError } from "@/shared/api";
@@ -10,6 +10,7 @@ import {
   Button,
   Dialog,
   DialogHeader,
+  useControlledDialog,
   Form,
   Heading,
   Input,
@@ -23,7 +24,7 @@ export function AdminManagement({ mobile }: { mobile: string }) {
   const [opened, setOpened] = useState(false);
   const [target, setTarget] = useState<string | null>(null);
   const [roleTarget, setRoleTarget] = useState<string | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useControlledDialog(opened);
   const added = useMutation({
     mutationFn: addAdmin,
     onSuccess: () => {
@@ -40,12 +41,6 @@ export function AdminManagement({ mobile }: { mobile: string }) {
       void client.invalidateQueries({ queryKey: adminKeys.session(mobile) });
     },
   });
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    if (opened && !el.open) el.showModal();
-    else if (!opened && el.open) el.close();
-  }, [opened]);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);

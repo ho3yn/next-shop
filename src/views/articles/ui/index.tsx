@@ -5,6 +5,7 @@ import {
   Heading,
   InlineText,
   InternalLink,
+  Image,
   Text,
 } from "@/shared/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -90,6 +91,15 @@ export function ArticlePage({ slug }: { slug: string }) {
           >
             {r.data.title}
           </Heading>
+          {r.data.image && (
+            <Image
+              src={r.data.image}
+              alt={r.data.title}
+              width={800}
+              height={500}
+              className="mt-8 w-full rounded-card"
+            />
+          )}
           <Text className="mt-5 leading-8 text-content-muted">
             {r.data.excerpt}
           </Text>

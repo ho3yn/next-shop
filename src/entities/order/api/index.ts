@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { request } from "@/shared/api";
+import { orderStatusSchema } from "@/shared/lib/order-status";
 const itemSchema = z.object({
   slug: z.string(),
   name: z.string(),
@@ -14,7 +15,7 @@ const orderSchema = z.object({
   lastName: z.string(),
   address: z.string(),
   paymentMethod: z.enum(["gateway-a", "gateway-b"]),
-  status: z.literal("paid"),
+  status: orderStatusSchema,
   items: z.array(itemSchema),
 });
 export type Order = z.infer<typeof orderSchema>;

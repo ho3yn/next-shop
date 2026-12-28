@@ -139,6 +139,9 @@ export function handleAuth(path, input, cookieHeader) {
 export function listUsers() {
   return [...users.values()].map(({ mobile }) => ({ mobile }));
 }
+export function snapshotUsers() {
+  return [...users.values()];
+}
 export function ensureUser(mobile) {
   const user = users.get(mobile);
   if (!user) users.set(mobile, { mobile, password: "test1234" });

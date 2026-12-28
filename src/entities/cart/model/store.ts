@@ -10,6 +10,7 @@ type CartState = {
   items: CartItem[];
   ready: boolean;
   setReady: () => void;
+  reset: () => void;
   add: (slug: string, stock: number) => boolean;
   setQuantity: (slug: string, quantity: number, stock: number) => void;
   remove: (slug: string) => void;
@@ -37,6 +38,7 @@ export const createCartStore = () =>
           });
         },
         setReady: () => set({ ready: true }),
+        reset: () => set({ items: [], paidOrders: [] }),
         add: (slug, stock) => {
           const items = get().items;
           const found = items.find((i) => i.slug === slug);

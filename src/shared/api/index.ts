@@ -8,6 +8,7 @@ export type {
 } from "./content";
 
 export { request, ApiError } from "./request";
+export { adminRequest } from "./admin-request";
 
 export { contentQueryKeys } from "./query-keys";
 

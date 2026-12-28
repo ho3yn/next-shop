@@ -1,12 +1,22 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/entities/session";
-import { adminKeys, getAdminOrders, getAdminUsers } from "@/entities/admin";
+import {
+  adminKeys,
+  getAdminOrders,
+  getAdminUsers,
+  advanceOrder,
+} from "@/entities/admin";
+import { orderStatusLabels, type OrderStatus } from "@/shared/lib/order-status";
+import { orderKeys } from "@/entities/order";
 import { ProfileEdit } from "@/features/profile-edit";
 import { AdminManagement } from "@/features/admin-management";
+import { ProductList, ProductEditor } from "@/features/product-management";
+import { ArticleList, ArticleEditor } from "@/features/article-management";
+import { CategoryManagement } from "@/features/category-management";
 import { RoleManagement } from "@/features/role-management";
 import { DashboardSummary } from "@/widgets/dashboard-summary";
-import { AsyncState, Box, Heading, Text } from "@/shared/ui";
+import { AsyncState, Box, Button, Heading, Text } from "@/shared/ui";
 import { formatNumber } from "@/shared/lib/format";
 export function DashboardHome() {
   const user = useSession((s) => s.user);
@@ -77,6 +87,19 @@ export function DashboardOrders() {
   return user ? <Orders mobile={user.mobile} /> : null;
 }
 function Orders({ mobile }: { mobile: string }) {
+  const client = useQueryClient();
+  const transition = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) =>
+      advanceOrder(id, status),
+    onSuccess: (order) => {
+      void client.invalidateQueries({ queryKey: adminKeys.orders(mobile) });
+      void client.invalidateQueries({ queryKey: adminKeys.summary(mobile) });
+      void client.invalidateQueries({ queryKey: orderKeys.list(order.owner) });
+    },
+    onError: () => {
+      void client.invalidateQueries({ queryKey: adminKeys.orders(mobile) });
+    },
+  });
   const query = useQuery({
     queryKey: adminKeys.orders(mobile),
     queryFn: getAdminOrders,
@@ -114,11 +137,54 @@ function Orders({ mobile }: { mobile: string }) {
                   order.items.reduce((sum, item) => sum + item.quantity, 0),
                 )}
               </Text>
-              <Text>وضعیت: پرداخت‌شده (نمایشی)</Text>
+              <Text>وضعیت: {orderStatusLabels[order.status]}</Text>
+              {order.status !== "delivered" && (
+                <Button
+                  disabled={transition.isPending}
+                  onClick={() =>
+                    transition.mutate({ id: order.id, status: order.status })
+                  }
+                >
+                  انتقال به وضعیت بعدی
+                </Button>
+              )}
             </li>
           ))}
         </ul>
       )}
+      {transition.isError && (
+        <Text role="alert" className="mt-4 text-error">
+          تغییر وضعیت انجام نشد یا وضعیت سفارش قبلاً تغییر کرده است. فهرست را
+          بررسی کنید.
+        </Text>
+      )}
     </Box>
   );
+}
+
+export function DashboardProducts() {
+  const user = useSession((s) => s.user);
+  return user ? <ProductList mobile={user.mobile} /> : null;
+}
+export function DashboardArticles() {
+  const user = useSession((s) => s.user);
+  return user ? <ArticleList mobile={user.mobile} /> : null;
+}
+export function DashboardArticleEditor({ slug }: { slug?: string }) {
+  const user = useSession((s) => s.user);
+  return user ? <ArticleEditor mobile={user.mobile} slug={slug} /> : null;
+}
+export function DashboardArticleCategories() {
+  const user = useSession((s) => s.user);
+  return user ? (
+    <CategoryManagement mobile={user.mobile} kind="article" />
+  ) : null;
+}
+export function DashboardProductEditor({ slug }: { slug?: string }) {
+  const user = useSession((s) => s.user);
+  return user ? <ProductEditor mobile={user.mobile} slug={slug} /> : null;
+}
+export function DashboardCategories() {
+  const user = useSession((s) => s.user);
+  return user ? <CategoryManagement mobile={user.mobile} /> : null;
 }

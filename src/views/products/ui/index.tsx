@@ -13,6 +13,10 @@ import {
   getProducts,
 } from "@/entities/product";
 import { PurchaseIntent } from "@/features/purchase-intent";
+import {
+  getPublicProductCategories,
+  publicProductCategoriesKey,
+} from "@/entities/product-category";
 const container = "mx-auto max-w-6xl px-5 py-16 sm:py-24";
 export function ProductsPage() {
   const r = useQuery({
@@ -46,6 +50,10 @@ export function ProductsPage() {
   );
 }
 export function ProductPage({ slug }: { slug: string }) {
+  const categories = useQuery({
+    queryKey: publicProductCategoriesKey,
+    queryFn: getPublicProductCategories,
+  });
   const r = useQuery({
     queryKey: productQueryKeys.product(slug),
     queryFn: () => getProduct(slug),
@@ -91,6 +99,22 @@ export function ProductPage({ slug }: { slug: string }) {
           <Text className="mt-6 leading-9 text-content-muted">
             {product.description}
           </Text>
+          {categories.data && (
+            <Text className="mt-4 text-sm text-content-muted">
+              دسته‌بندی:{" "}
+              {categories.data
+                .filter((category) =>
+                  product.categoryIds?.includes(category.id),
+                )
+                .map((category) => category.name)
+                .join("، ") || "بدون دسته‌بندی"}
+            </Text>
+          )}
+          {categories.isError && (
+            <Text role="alert" className="mt-4 text-sm text-error">
+              دریافت دسته‌بندی‌ها ممکن نشد.
+            </Text>
+          )}
           <Box className="mt-8 w-full border-y border-border py-6">
             <ProductPrice price={product.price} />
             <Text

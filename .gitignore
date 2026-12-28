@@ -6,3 +6,5 @@ build/
 .env*
 !.env.example
 npm-debug.log*
+mock-api/state.json
+mock-api/state.json.*.tmp

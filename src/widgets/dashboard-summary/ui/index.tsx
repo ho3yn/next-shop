@@ -22,9 +22,10 @@ export function DashboardSummary({ mobile }: { mobile: string }) {
     { label: "سفارش‌های امروز", value: formatNumber(d.todayOrders) },
     { label: "کل سفارش‌ها", value: formatNumber(d.totalOrders) },
     {
-      label: "سفارش‌های ارسال‌شده",
-      value: d.shipped === null ? "نامشخص" : formatNumber(d.shipped),
+      label: "سفارش‌های در حال ارسال",
+      value: formatNumber(d.shipped),
     },
+    { label: "سفارش‌های تحویل‌شده", value: formatNumber(d.delivered) },
     { label: "کاربران", value: formatNumber(d.users) },
     { label: "محصولات کم‌موجود (۱ تا ۵)", value: formatNumber(d.lowStock) },
     { label: "محصولات ناموجود", value: formatNumber(d.outOfStock) },
@@ -35,8 +36,7 @@ export function DashboardSummary({ mobile }: { mobile: string }) {
         خلاصه فروشگاه
       </Heading>
       <Text className="mt-3 text-content-muted">
-        فروش بر اساس سفارش‌های پرداخت‌شده و تاریخ تهران محاسبه می‌شود. وضعیت
-        ارسال هنوز در ماک ثبت نمی‌شود.
+        فروش بر اساس سفارش‌های پرداخت‌شده و تاریخ تهران محاسبه می‌شود.
       </Text>
       <Box className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => (

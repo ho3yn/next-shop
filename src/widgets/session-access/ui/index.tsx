@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
-import { getSession, useSession } from "@/entities/session";
+import { useSession } from "@/entities/session";
 import { useAuthModal } from "@/features/auth-modal";
 import { Button, ButtonLink } from "@/shared/ui";
 export function SessionAccess({
@@ -17,8 +17,7 @@ export function SessionAccess({
   const user = useSession((s) => s.user);
   const status = useSession((s) => s.status);
   const begin = useSession((s) => s.begin);
-  const restore = useSession((s) => s.restore);
-  const fail = useSession((s) => s.fail);
+  const recheck = useSession((s) => s.recheck);
   const open = useAuthModal((s) => s.open);
   const prompted = useRef(false);
   useEffect(() => {
@@ -30,12 +29,7 @@ export function SessionAccess({
   }, [status, user, open]);
   async function retry() {
     begin();
-    try {
-      const result = await getSession();
-      restore(result.user);
-    } catch {
-      fail();
-    }
+    await recheck();
   }
   if (status === "loading")
     return (

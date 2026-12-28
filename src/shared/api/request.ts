@@ -22,7 +22,17 @@ export async function request<T>(
     ...options,
     cache: "no-store",
   });
-  if (!res.ok) throw new ApiError(res.status);
+  if (!res.ok) {
+    if (
+      typeof window !== "undefined" &&
+      res.status === 401 &&
+      (path.startsWith("/api/account/") ||
+        path.startsWith("/api/admin/") ||
+        path.startsWith("/api/checkout"))
+    )
+      window.dispatchEvent(new Event("shop-session-check"));
+    throw new ApiError(res.status);
+  }
   let body: unknown;
   try {
     body = await res.json();

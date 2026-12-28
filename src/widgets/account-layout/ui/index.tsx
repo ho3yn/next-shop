@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { endSession, useSession } from "@/entities/session";
-import { SessionAccess } from "@/widgets/session-access";
 import { Box, Button, Heading, InternalLink, Nav, Text } from "@/shared/ui";
 export function AccountLayout({
   active,
@@ -11,17 +10,13 @@ export function AccountLayout({
   active: "profile" | "orders";
   children: ReactNode;
 }) {
-  const logout = useSession((s) => s.logout);
+  const recheck = useSession((s) => s.recheck);
   const mutation = useMutation({
     mutationFn: endSession,
-    onSuccess: () => logout(),
+    onSuccess: () => recheck(),
   });
   return (
-    <SessionAccess
-      title="حساب کاربری"
-      backHref="/"
-      backLabel="بازگشت به صفحه اصلی"
-    >
+    <>
       <Box className="mx-auto max-w-5xl px-5 py-12">
         <Heading level={1} className="text-3xl font-black">
           حساب کاربری
@@ -67,6 +62,6 @@ export function AccountLayout({
         )}
         {children}
       </Box>
-    </SessionAccess>
+    </>
   );
 }

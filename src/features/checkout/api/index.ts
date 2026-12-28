@@ -49,3 +49,8 @@ export const completePayment = (id: string) =>
     method: "POST",
     credentials: "include",
   });
+
+export const paymentKeys = {
+  session: (mobile: string, id: string) =>
+    ["mock-payment", mobile, id] as const,
+};

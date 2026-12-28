@@ -1,23 +1,33 @@
 import {
-  Article,
+  Card,
   Box,
   Heading,
   InlineText,
   InternalLink,
+  Image,
   Text,
 } from "@/shared/ui";
 
 import type { ArticleSummary } from "../model";
 export function ArticleCard({ article }: { article: ArticleSummary }) {
   return (
-    <Article className="flex h-full flex-col rounded-card border border-border bg-surface p-6 shadow-card">
+    <Card as="article" className="flex h-full flex-col p-6 shadow-card">
+      {article.image && (
+        <Image
+          src={article.image}
+          alt=""
+          width={600}
+          height={400}
+          className="mb-4 w-full rounded-card"
+        />
+      )}
       <InlineText className="text-sm font-bold text-brand">
         {article.category}
       </InlineText>
       <Heading level={2} className="mt-4 text-xl font-bold leading-9">
         <InternalLink
           className="hover:text-brand focus-visible:outline-2 focus-visible:outline-focus"
-          href={`/articles/${article.slug}`}
+          href={`/articles/${encodeURIComponent(article.slug)}`}
         >
           {article.title}
         </InternalLink>
@@ -29,6 +39,6 @@ export function ArticleCard({ article }: { article: ArticleSummary }) {
         <InlineText>{article.date}</InlineText>
         <InlineText>{article.readingTime}</InlineText>
       </Box>
-    </Article>
+    </Card>
   );
 }

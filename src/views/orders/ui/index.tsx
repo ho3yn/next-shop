@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/entities/session";
 import { getOrder, getOrders, orderKeys } from "@/entities/order";
 import { AccountLayout } from "@/widgets/account-layout";
+import { SessionAccess } from "@/widgets/session-access";
 import {
   AsyncState,
   Box,
@@ -12,6 +13,7 @@ import {
   Text,
 } from "@/shared/ui";
 import { formatNumber } from "@/shared/lib/format";
+import { orderStatusLabels } from "@/shared/lib/order-status";
 const date = (value: string) =>
   new Date(value).toLocaleDateString("fa-IR", {
     year: "numeric",
@@ -21,15 +23,22 @@ const date = (value: string) =>
 export function OrdersPage() {
   const user = useSession((s) => s.user);
   return (
-    <AccountLayout active="orders">
-      {user && <OrdersList mobile={user.mobile} />}
-    </AccountLayout>
+    <SessionAccess
+      title="حساب کاربری"
+      backHref="/"
+      backLabel="بازگشت به صفحه اصلی"
+    >
+      <AccountLayout active="orders">
+        {user && <OrdersList mobile={user.mobile} />}
+      </AccountLayout>
+    </SessionAccess>
   );
 }
 function OrdersList({ mobile }: { mobile: string }) {
   const query = useQuery({
     queryKey: orderKeys.list(mobile),
     queryFn: getOrders,
+    refetchOnMount: "always",
   });
   if (query.isPending) return <AsyncState />;
   if (!query.data)
@@ -56,6 +65,7 @@ function OrdersList({ mobile }: { mobile: string }) {
               >
                 <span>تاریخ: {date(order.createdAt)}</span>
                 <span>مبلغ: {formatNumber(order.total)} تومان</span>
+                <span>وضعیت: {orderStatusLabels[order.status]}</span>
                 <span>
                   تعداد اقلام:{" "}
                   {formatNumber(
@@ -73,9 +83,15 @@ function OrdersList({ mobile }: { mobile: string }) {
 export function OrderDetailPage({ id }: { id: string }) {
   const user = useSession((s) => s.user);
   return (
-    <AccountLayout active="orders">
-      {user && <OrderDetail mobile={user.mobile} id={id} />}
-    </AccountLayout>
+    <SessionAccess
+      title="حساب کاربری"
+      backHref="/"
+      backLabel="بازگشت به صفحه اصلی"
+    >
+      <AccountLayout active="orders">
+        {user && <OrderDetail mobile={user.mobile} id={id} />}
+      </AccountLayout>
+    </SessionAccess>
   );
 }
 function OrderDetail({ mobile, id }: { mobile: string; id: string }) {
@@ -83,6 +99,7 @@ function OrderDetail({ mobile, id }: { mobile: string; id: string }) {
     queryKey: orderKeys.detail(mobile, id),
     queryFn: () => getOrder(id),
     retry: false,
+    refetchOnMount: "always",
   });
   if (query.isPending) return <AsyncState />;
   if (!query.data)
@@ -103,7 +120,7 @@ function OrderDetail({ mobile, id }: { mobile: string; id: string }) {
       <Box className="grid gap-3 rounded-card border border-border bg-surface p-6">
         <Text>شماره سفارش: {order.id}</Text>
         <Text>تاریخ: {date(order.createdAt)}</Text>
-        <Text>وضعیت: پرداخت‌شده (نمایشی)</Text>
+        <Text>وضعیت: {orderStatusLabels[order.status]}</Text>
         <Text>
           تحویل‌گیرنده: {order.firstName} {order.lastName}
         </Text>

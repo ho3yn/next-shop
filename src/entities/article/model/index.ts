@@ -6,6 +6,7 @@ export const articleSummarySchema = z.object({
   category: z.string(),
   date: z.string(),
   readingTime: z.string(),
+  image: z.string().optional(),
 });
 export const articleSchema = articleSummarySchema.extend({
   paragraphs: z.array(z.string()),

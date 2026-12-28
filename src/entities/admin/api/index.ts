@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ApiError, request } from "@/shared/api";
+import { adminRequest, request } from "@/shared/api";
+import { orderStatusSchema, type OrderStatus } from "@/shared/lib/order-status";
 const admin = z.object({
   mobile: z.string(),
   name: z.string(),
@@ -16,26 +17,9 @@ const order = z.object({
   owner: z.string(),
   createdAt: z.string(),
   total: z.number(),
-  status: z.string(),
+  status: orderStatusSchema,
   items: z.array(z.object({ quantity: z.number() })),
 });
-export async function adminRequest<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  options: RequestInit = {},
-) {
-  try {
-    return await request(path, schema, { ...options, credentials: "include" });
-  } catch (error) {
-    if (
-      typeof window !== "undefined" &&
-      error instanceof ApiError &&
-      (error.status === 401 || error.status === 403)
-    )
-      window.dispatchEvent(new Event("dashboard-access-changed"));
-    throw error;
-  }
-}
 const post = (input: unknown): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -54,6 +38,12 @@ export const getAdminUsers = () =>
   adminRequest("/api/admin/users", z.array(user));
 export const getAdminOrders = () =>
   adminRequest("/api/admin/orders", z.array(order));
+export const advanceOrder = (id: string, expectedStatus: OrderStatus) =>
+  adminRequest(
+    "/api/admin/orders/advance",
+    order,
+    post({ id, expectedStatus }),
+  );
 export const getAdmins = () =>
   adminRequest("/api/admin/admins", z.array(admin));
 export const addAdmin = (input: {
@@ -76,7 +66,8 @@ const summary = z.object({
   users: z.number(),
   lowStock: z.number(),
   outOfStock: z.number(),
-  shipped: z.number().nullable(),
+  shipped: z.number(),
+  delivered: z.number(),
   timeZone: z.string(),
 });
 export const getDashboardSummary = () =>

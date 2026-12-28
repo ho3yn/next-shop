@@ -160,12 +160,13 @@ export function SearchForm({
               </li>
             ))}
           </ul>
-          <button
+          <Button
+            variant="ghost"
             type="submit"
             className="w-full border-t border-border px-4 py-3 text-right text-sm font-bold text-brand hover:bg-surface-hover"
           >
             مشاهده همه نتایج
-          </button>
+          </Button>
         </div>
       )}
     </Form>

@@ -1,22 +1,5 @@
 import { z } from "zod";
-import { ApiError, request } from "@/shared/api";
-async function adminRequest<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  options: RequestInit = {},
-) {
-  try {
-    return await request(path, schema, { ...options, credentials: "include" });
-  } catch (error) {
-    if (
-      typeof window !== "undefined" &&
-      error instanceof ApiError &&
-      (error.status === 401 || error.status === 403)
-    )
-      window.dispatchEvent(new Event("dashboard-access-changed"));
-    throw error;
-  }
-}
+import { adminRequest } from "@/shared/api";
 const permission = z.object({ id: z.string(), name: z.string() });
 const role = z.object({
   id: z.string().uuid(),

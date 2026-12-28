@@ -2,7 +2,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCart } from "@/entities/cart";
 import { useSession } from "@/entities/session";
-import { completePayment, getPaymentSession } from "@/features/checkout";
+import {
+  completePayment,
+  getPaymentSession,
+  paymentKeys,
+} from "@/features/checkout";
+import { adminKeys } from "@/entities/admin";
+import { orderKeys } from "@/entities/order";
 import { ApiError } from "@/shared/api";
 import {
   AsyncState,
@@ -18,9 +24,11 @@ export function PaymentPage({ id }: { id: string }) {
   const ready = useCart((s) => s.ready);
   const completeOrder = useCart((s) => s.completeOrder);
   const user = useSession((s) => s.user);
+  const sessionStatus = useSession((s) => s.status);
   const client = useQueryClient();
   const query = useQuery({
-    queryKey: ["mock-payment", id],
+    queryKey: paymentKeys.session(user?.mobile ?? "", id),
+    enabled: sessionStatus === "ready" && !!user,
     queryFn: () => getPaymentSession(id),
     retry: false,
   });
@@ -31,8 +39,20 @@ export function PaymentPage({ id }: { id: string }) {
       completeOrder(result.orderId, result.items);
       if (user)
         void client.invalidateQueries({
-          queryKey: ["account", user.mobile, "orders"],
+          queryKey: paymentKeys.session(user.mobile, id),
         });
+      if (user)
+        void client.invalidateQueries({
+          queryKey: orderKeys.list(user.mobile),
+        });
+      if (user) {
+        void client.invalidateQueries({
+          queryKey: adminKeys.orders(user.mobile),
+        });
+        void client.invalidateQueries({
+          queryKey: adminKeys.summary(user.mobile),
+        });
+      }
     },
   });
   return (
@@ -40,7 +60,17 @@ export function PaymentPage({ id }: { id: string }) {
       <Heading level={1} className="text-3xl font-black">
         درگاه پرداخت نمایشی
       </Heading>
-      {query.isPending ? (
+      {sessionStatus === "loading" ? (
+        <AsyncState />
+      ) : sessionStatus === "error" ? (
+        <Text role="alert" className="mt-6">
+          بررسی نشست ممکن نشد. صفحه را دوباره بارگذاری کنید.
+        </Text>
+      ) : !user ? (
+        <Text className="mt-6">
+          برای مشاهده پرداخت ابتدا وارد حساب خود شوید.
+        </Text>
+      ) : query.isPending ? (
         <AsyncState />
       ) : !query.data ? (
         <Box

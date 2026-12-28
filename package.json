@@ -10,7 +10,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"package.json\" \"tsconfig.json\" \"next.config.ts\" \"postcss.config.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"package.json\" \"tsconfig.json\" \"next.config.ts\" \"postcss.config.mjs\"",
     "mock": "npm --prefix mock-api start",
-    "dev:all": "concurrently --kill-others --names mock,next \"npm run mock\" \"npm run dev\""
+    "dev:all": "concurrently --kill-others --names mock,next \"npm run mock\" \"npm run dev\"",
+    "check:architecture": "node scripts/check-architecture.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",

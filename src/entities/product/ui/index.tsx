@@ -1,5 +1,5 @@
 import {
-  Article,
+  Card,
   Box,
   Heading,
   Image,
@@ -41,9 +41,12 @@ export function ProductImage({
 }
 export function ProductCard({ product }: { product: Product }) {
   return (
-    <Article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface p-4 shadow-card">
+    <Card
+      as="article"
+      className="flex h-full flex-col overflow-hidden p-4 shadow-card"
+    >
       <InternalLink
-        href={`/products/${product.slug}`}
+        href={`/products/${encodeURIComponent(product.slug)}`}
         aria-label={`مشاهده محصول ${product.name}`}
       >
         <ProductImage product={product} />
@@ -52,7 +55,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Heading level={2} className="text-lg font-bold">
           <InternalLink
             className="hover:text-brand focus-visible:outline-2 focus-visible:outline-focus"
-            href={`/products/${product.slug}`}
+            href={`/products/${encodeURIComponent(product.slug)}`}
           >
             {product.name}
           </InternalLink>
@@ -71,6 +74,6 @@ export function ProductCard({ product }: { product: Product }) {
           </InlineText>
         </Box>
       </Box>
-    </Article>
+    </Card>
   );
 }

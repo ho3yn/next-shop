@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProfile, profileKey, updateProfile } from "@/entities/profile";
+import { adminKeys } from "@/entities/admin";
 import { AsyncState, Box, Button, Form, Input, Label, Text } from "@/shared/ui";
 export function ProfileEdit({ mobile }: { mobile: string }) {
   const client = useQueryClient();
@@ -21,7 +22,10 @@ export function ProfileEdit({ mobile }: { mobile: string }) {
     <ProfileForm
       key={mobile}
       initial={profile.data}
-      onSaved={(data) => client.setQueryData(profileKey(mobile), data)}
+      onSaved={() => {
+        void client.invalidateQueries({ queryKey: profileKey(mobile) });
+        void client.invalidateQueries({ queryKey: adminKeys.users(mobile) });
+      }}
     />
   );
 }

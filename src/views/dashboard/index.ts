@@ -1,4 +1,10 @@
 export {
+  DashboardProducts,
+  DashboardArticles,
+  DashboardArticleEditor,
+  DashboardArticleCategories,
+  DashboardProductEditor,
+  DashboardCategories,
   DashboardHome,
   DashboardRoles,
   DashboardProfile,

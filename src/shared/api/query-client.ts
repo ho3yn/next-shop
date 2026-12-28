@@ -1,4 +1,4 @@
-import { ResponseValidationError } from "./request";
+import { ApiError, ResponseValidationError } from "./request";
 import { QueryClient, isServer } from "@tanstack/react-query";
 function makeClient() {
   return new QueryClient({
@@ -8,7 +8,12 @@ function makeClient() {
         retry: (count, error) =>
           !isServer &&
           !(error instanceof ResponseValidationError) &&
-          !("status" in error && error.status === 404) &&
+          !(
+            error instanceof ApiError &&
+            error.status >= 400 &&
+            error.status < 500 &&
+            error.status !== 429
+          ) &&
           count < 2,
       },
     },

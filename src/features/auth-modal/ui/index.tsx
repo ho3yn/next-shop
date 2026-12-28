@@ -3,7 +3,15 @@ import { InlineText } from "@/shared/ui";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSession, endSession } from "@/entities/session";
 import { ApiError } from "@/shared/api";
-import { Box, Button, Dialog, DialogHeader, Heading, Text } from "@/shared/ui";
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogHeader,
+  Heading,
+  Text,
+  useControlledDialog,
+} from "@/shared/ui";
 import { useAuthModal } from "../model/provider";
 import {
   loginWithPassword,
@@ -31,16 +39,14 @@ function message(error: unknown, operation: "password" | "send" | "verify") {
   return "ارتباط با سرویس ممکن نشد. دوباره تلاش کنید.";
 }
 export function AuthModal() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
   const version = useRef(0);
   const id = useId();
   const isOpen = useAuthModal((s) => s.isOpen);
+  const dialog = useControlledDialog(isOpen);
   const allowRegister = useAuthModal((s) => s.allowRegister);
   const close = useAuthModal((s) => s.close);
   const user = useSession((s) => s.user);
-  const login = useSession((s) => s.login);
-  const logout = useSession((s) => s.logout);
+  const recheck = useSession((s) => s.recheck);
   const [mode, setMode] = useState<AuthMode>("login");
   const [step, setStep] = useState<"password" | "mobile" | "otp">("password");
   const [challenge, setChallenge] = useState<{
@@ -51,17 +57,6 @@ export function AuthModal() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    if (isOpen && !el.open) {
-      opener.current =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-      el.showModal();
-    } else if (!isOpen && el.open) el.close();
-  }, [isOpen]);
   useEffect(() => {
     if (!allowRegister && mode === "register") {
       version.current++;
@@ -92,8 +87,8 @@ export function AuthModal() {
     const current = version.current;
     setError("");
     try {
-      const result = await loginWithPassword(mobile, password);
-      login(result.user);
+      await loginWithPassword(mobile, password);
+      await recheck();
       if (current !== version.current) return;
       close();
     } catch (e) {
@@ -132,8 +127,8 @@ export function AuthModal() {
     const current = version.current;
     setError("");
     try {
-      const result = await verifyOtp(challenge.id, code);
-      login(result.user);
+      await verifyOtp(challenge.id, code);
+      await recheck();
       if (current !== version.current) return;
       close();
     } catch (e) {
@@ -153,7 +148,6 @@ export function AuthModal() {
         onClose={() => {
           reset();
           close();
-          if (opener.current?.isConnected) opener.current.focus();
         }}
         aria-labelledby={`${id}-title`}
       >
@@ -191,7 +185,7 @@ export function AuthModal() {
                   setError("");
                   try {
                     await endSession();
-                    logout();
+                    await recheck();
                     close();
                   } catch {
                     setError("خروج ممکن نشد. دوباره تلاش کنید.");
